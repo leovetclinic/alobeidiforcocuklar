@@ -13,7 +13,7 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   if (!(await requireAdmin())) return Response.json({ error: "غير مخول" }, { status: 401 });
-  const x = await req.json(), sku = String(x.sku || "").trim();
+  const x = await req.json(), sku = String(x.sku || `ALB-${crypto.randomUUID().slice(0, 8).toUpperCase()}`).trim();
   if (!x.name || !sku || !Number.isFinite(+x.price) || +x.price < 0) return Response.json({ error: "يرجى إدخال اسم المنتج وكود المنتج وسعر صحيح" }, { status: 400 });
   const db = getDb(), [existing] = await db.select().from(products).where(eq(products.sku, sku)).limit(1);
   if (existing) return Response.json({ error: "كود المنتج مستخدم لمنتج آخر" }, { status: 409 });

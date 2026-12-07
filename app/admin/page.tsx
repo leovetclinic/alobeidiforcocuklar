@@ -380,6 +380,7 @@ export default function Admin() {
             <Tags /> الأقسام
           </a>
         </div>
+        <a href="/admin/pos" className="mt-4 flex gap-2 rounded-xl bg-white/15 p-3">📷 بيع المحل وأكواد المنتجات</a>
         <nav className="mt-5 space-y-2">
           {[
             ["dashboard", "الرئيسية", LayoutDashboard],
@@ -480,7 +481,7 @@ function ProductForm({
       <form onSubmit={save} className="mt-5 space-y-5">
         <section className="grid gap-4 rounded-3xl bg-white p-5 md:grid-cols-2">
           <Field name="name" label="اسم المنتج *" required />
-          <Field name="sku" label="كود المنتج *" required />
+          <Field name="sku" label="كود المنتج (اختياري — يتولد تلقائياً)" />
           <label>
             القسم *
             <select name="categoryId" required className="input">

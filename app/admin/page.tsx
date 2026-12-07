@@ -764,7 +764,13 @@ function Inventory({ products, search, setSearch, stock }: any) {
               key={v.id}
               className="grid items-center gap-3 rounded-2xl bg-white p-4 md:grid-cols-[1fr_1fr_130px_160px]"
             >
-              <b>{p.name}</b>
+              <div className="flex items-center gap-3">
+                {(v.images?.[0]?.imageUrl || v.images?.[0]?.url || p.variants.flatMap(x=>x.images || []).find(x=>x.imageUrl || x.url)?.imageUrl || p.variants.flatMap(x=>x.images || []).find(x=>x.imageUrl || x.url)?.url) ? <img
+                  src={v.images?.[0]?.imageUrl || v.images?.[0]?.url || p.variants.flatMap(x=>x.images || []).find(x=>x.imageUrl || x.url)?.imageUrl || p.variants.flatMap(x=>x.images || []).find(x=>x.imageUrl || x.url)?.url}
+                  alt={p.name} loading="lazy" className="size-20 shrink-0 rounded-xl border bg-white object-contain"
+                /> : <span className="grid size-20 shrink-0 place-items-center rounded-xl bg-stone-100 text-xs">بدون صورة</span>}
+                <div><b>{p.name}</b><small className="mt-1 block">المتوفر: <strong>{v.stock}</strong> قطعة</small></div>
+              </div>
               <span>
                 {v.colorName} {v.size && `• ${v.size}`} {v.age && `• ${v.age}`}
               </span>

@@ -10,6 +10,14 @@ class ShopStock(unittest.TestCase):
   with self.db:
    self.db.execute('INSERT INTO shop_sales VALUES(?,0,?,0)',(key,'[]'))
    for vid,qty in items:self.db.execute('INSERT INTO shop_sale_items VALUES(?,?,?)',(key,vid,qty))
+ def test_cancel_restores_once(self):
+  self.db.executescript(Path('drizzle/0010_shop_sale_restore.sql').read_text())
+  self.sale('a',[(1,2),(2,1)])
+  for _ in range(2):
+   with self.db:
+    self.db.execute('DELETE FROM shop_sale_items WHERE sale_id=?',('a',))
+    self.db.execute('DELETE FROM shop_sales WHERE id=?',('a',))
+  self.assertEqual(self.db.execute('SELECT stock FROM variants ORDER BY id').fetchall(),[(3,),(1,)])
  def test_multi_item_sale(self):
   self.sale('a',[(1,2),(2,1)])
   self.assertEqual(self.db.execute('SELECT stock FROM variants ORDER BY id').fetchall(),[(1,),(0,)])

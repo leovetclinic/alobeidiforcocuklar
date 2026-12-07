@@ -31,3 +31,14 @@ export async function POST(req:Request) {
  return Response.json({error:'لم يتم تسجيل البيع. راجع المخزون وأعد المحاولة'},{status:409});
  }
 }
+
+export async function DELETE(req:Request) {
+ if(!await requireAdmin())return Response.json({error:'غير مخول'},{status:401});
+ const id=new URL(req.url).searchParams.get('id');
+ if(!id)return Response.json({error:'معرّف البيع مطلوب'},{status:400});
+ await env.DB.batch([
+ env.DB.prepare('DELETE FROM shop_sale_items WHERE sale_id=?').bind(id),
+ env.DB.prepare('DELETE FROM shop_sales WHERE id=?').bind(id)
+ ]);
+ return Response.json({ok:true});
+}

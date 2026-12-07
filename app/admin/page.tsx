@@ -411,7 +411,7 @@ export default function Admin() {
         )}
         {tab === "dashboard" && (
           <>
-            <h2 className="text-3xl font-black">لوحة المتجر</h2>
+            <h2 className="text-3xl font-black">لوحة المتجر</h2><a href="/admin/pos?scan=1" className="btn-soft mt-4 inline-flex">📷 كاميرا البيع</a>
             <div className="mt-6 grid gap-4 sm:grid-cols-4">
               <Stat n={products.length} l="المنتجات" />
               <Stat n={totalStock} l="إجمالي المخزون" />

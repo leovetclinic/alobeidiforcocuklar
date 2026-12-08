@@ -186,3 +186,11 @@
 .admin-candy .inventory-controls svg{width:18px;height:18px}
 }
 @media(max-width:359px){.admin-candy .inventory-row{grid-template-columns:minmax(0,1fr) 43px 87px!important}.admin-candy .inventory-controls .input{width:46px}.admin-candy .inventory-identity img{width:32px;height:38px}.admin-candy .inventory-variant{padding-right:39px}}
+
+@media(max-width:767px){
+.admin-candy .candy-hero{display:flex;flex-direction:column;gap:12px;min-height:0}
+.admin-candy .candy-hero .hero-copy{order:1;padding:0 0 0 88px!important;min-height:103px}
+.admin-candy .candy-hero .hero-codes{order:2;position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;width:100%;min-height:36px;margin:0!important;flex-shrink:0}
+}
+.code-product-preview{position:absolute;top:9px;right:9px;width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid white;box-shadow:0 2px 7px #70406225;background:#fff}
+@media print{.code-product-preview{display:none!important}}

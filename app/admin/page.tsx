@@ -21,6 +21,8 @@ import {
   ExternalLink,
   Save,
 } from "lucide-react";
+import {AppearanceSettings} from "@/components/admin-appearance";
+import {AdminOverview} from "@/components/admin-overview";
 import POS from "@/app/admin/pos/page";
 import { compressProductImage } from "@/lib/compress-image";
 type Img = {
@@ -401,11 +403,10 @@ export default function Admin() {
               {label}
             </button>
           ))}
-        </nav>
-        <a href="/admin/statistics" className="mt-3 flex items-center gap-2 rounded-xl bg-white/15 p-3">📊 الإحصائيات والملخص المالي</a>
+        </nav><details className="mt-3"><summary className="cursor-pointer rounded-xl bg-white/15 p-3 font-bold">📊 الإحصائيات والملخص المالي</summary><div className="mt-2 grid gap-2 pr-3"><a className="rounded-xl bg-white/10 p-3" href="/admin/daily">🧾 الفاتورة اليومية</a><a className="rounded-xl bg-white/10 p-3" href="/admin/expenses">💸 المصاريف</a><a className="rounded-xl bg-white/10 p-3" href="/admin/statistics">📈 الإيرادات والإحصائيات</a></div></details>
       </aside>
       {scannerOpen&&<div role="dialog" aria-modal="true" aria-label="مسح الباركود وقائمة البيع" className="fixed inset-0 z-[200] overflow-auto bg-[#fff9fb]"><div className="sticky top-0 z-[210] flex justify-between border-b bg-white p-3"><b>مسح الباركود وقائمة البيع</b><button type="button" onClick={()=>{setScannerOpen(false);load();}} className="btn-soft">إغلاق والرجوع</button></div><POS initialScan embedded/></div>}
-      <main className="min-w-0 p-4 md:p-8">
+      <main className="min-w-0 p-4 md:p-8"><div className="modern-only mb-5 flex flex-wrap items-center justify-between gap-3"><label className="flex w-full max-w-md items-center gap-3 rounded-full border border-white bg-white/80 px-5 py-3 shadow-sm"><Search size={20}/><input className="min-w-0 flex-1 bg-transparent outline-none" placeholder="بحث عن منتج…" value={search} onChange={e=>{setSearch(e.target.value);if(e.target.value)setTab('products');}}/></label><span className="rounded-full bg-white px-4 py-2 text-sm shadow-sm">🧸 العبيدي · مدير المتجر</span></div>
         {notice && (
           <div className="mb-5 rounded-xl bg-[#dff0f8] p-3">
             {notice}
@@ -416,12 +417,12 @@ export default function Admin() {
         )}
         {tab === "dashboard" && (
           <>
-            <section className="relative overflow-hidden rounded-3xl bg-gradient-to-l from-[#55434c] via-[#81576b] to-[#b56d86] p-7 text-white shadow-lg md:p-10">
-              <button type="button" onClick={()=>setScannerOpen(true)} aria-label="مسح باركود للبيع" className="relative z-10 mb-5 flex flex-col items-center gap-2 rounded-2xl border border-white/30 bg-white/15 p-4 text-white shadow-lg transition hover:bg-white/25 md:absolute md:left-8 md:top-8"><ScanBarcode size={42}/><span className="text-sm font-bold">مسح باركود</span></button><span className="absolute -left-8 -top-12 size-52 rounded-full border-[25px] border-white/10" aria-hidden="true"/>
-              <p className="relative mb-3 text-sm font-bold text-pink-100">العبيدي لأناقة طفلك</p>
+            <section className="candy-hero relative overflow-hidden rounded-3xl bg-gradient-to-l from-[#55434c] via-[#81576b] to-[#b56d86] p-7 text-white shadow-lg md:p-10">
+              <button type="button" onClick={()=>setScannerOpen(true)} aria-label="مسح باركود للبيع" className="hero-scan relative z-10 mb-5 flex flex-col items-center gap-2 rounded-2xl border border-white/30 bg-white/15 p-4 text-white shadow-lg transition hover:bg-white/25 md:absolute md:left-8 md:top-8"><ScanBarcode size={42}/><span className="text-sm font-bold">مسح باركود</span></button><span className="absolute -left-8 -top-12 size-52 rounded-full border-[25px] border-white/10" aria-hidden="true"/>
+              <div className="hero-copy"><p className="relative mb-3 text-sm font-bold text-pink-100">العبيدي لأناقة طفلك</p>
               <h2 className="relative text-3xl font-black md:pl-40">أهلاً بيك، يوم جديد ومبيعات جديدة ✨</h2>
               <p className="relative mt-3 text-white/80">منتجاتك، مخزونك وطلباتك… كلها بمكان واحد.</p>
-              <button onClick={()=>setTab("add")} className="relative mt-6 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 font-bold text-[#55434c] shadow"><Plus size={18}/> إضافة منتج جديد</button>
+              <button onClick={()=>setTab("add")} className="relative mt-6 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 font-bold text-[#55434c] shadow"><Plus size={18}/> إضافة منتج جديد</button></div><div className="candy-art" aria-hidden="true">{[0,1,2].map((n)=>{const image=products.flatMap(p=>p.variants.flatMap(v=>v.images)).filter(x=>x.imageUrl||x.url)[n];return <span className="outfit" key={n}>{image?<img src={image.imageUrl||image.url} alt=""/>:<span className="text-6xl">{['🧸','👗','👕'][n]}</span>}</span>})}</div>
             </section>
             <div className="mt-6 grid gap-4 sm:grid-cols-4">
               <Stat n={products.length} l="المنتجات" />
@@ -434,7 +435,7 @@ export default function Admin() {
               <a href="/admin/pos" className="rounded-3xl border border-pink-100 bg-gradient-to-br from-pink-50 to-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-md"><span className="text-3xl">🛍️</span><b className="mb-2 mt-4 block text-lg">بيع المحل والأكواد</b><p className="text-sm text-stone-500">افتح صفحة البيع واستخدم زر المسح بالكاميرا الموجود داخلها.</p></a>
               <button onClick={()=>setTab("inventory")} className="rounded-3xl border border-sky-100 bg-gradient-to-br from-sky-50 to-white p-6 text-right shadow-sm transition hover:-translate-y-1 hover:shadow-md"><span className="text-3xl">📦</span><b className="mb-2 mt-4 block text-lg">راجع المخزن</b><p className="text-sm text-stone-500">صور المنتجات والكميات المتوفرة وتحديث المخزون.</p></button>
               <a href="/admin/sales" className="rounded-3xl border border-amber-100 bg-gradient-to-br from-amber-50 to-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-md"><span className="text-3xl">🧾</span><b className="mb-2 mt-4 block text-lg">طلبات ومبيعات</b><p className="text-sm text-stone-500">تابع الطلبات والشحن والمبيعات من مكان واحد.</p></a>
-            </div>
+            </div><AdminOverview orders={orders}/>
           </>
         )}
         {tab === "add" && (
@@ -925,6 +926,7 @@ function SettingsForm({ settings, setSettings, save }: any) {
   ];
   return (
     <>
+      <AppearanceSettings/>
       <div className="flex justify-between">
         <h2 className="text-3xl font-black">الإعدادات</h2>
         <div className="flex gap-2">
@@ -1052,7 +1054,7 @@ function Check({ name, label }: any) {
 }
 function Stat({ n, l }: { n: number; l: string }) {
   return (
-    <div className="relative overflow-hidden rounded-3xl border border-white bg-gradient-to-br from-white to-[#f8dce6]/40 p-6 shadow-[0_8px_30px_-15px_rgba(85,67,76,0.3)]">
+    <div className="candy-stat relative overflow-hidden rounded-3xl border border-white bg-gradient-to-br from-white to-[#f8dce6]/40 p-6 shadow-[0_8px_30px_-15px_rgba(85,67,76,0.3)]">
       <span className="mb-4 block h-1 w-8 rounded-full bg-[#d58fa7]"/>
       <b className="text-4xl font-black">{n}</b>
       <p>{l}</p>

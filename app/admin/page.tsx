@@ -411,12 +411,24 @@ export default function Admin() {
         )}
         {tab === "dashboard" && (
           <>
-            <h2 className="text-3xl font-black">لوحة المتجر</h2><a href="/admin/pos" className="btn-soft mt-4 inline-flex">📷 كاميرا البيع</a>
+            <section className="relative overflow-hidden rounded-3xl bg-gradient-to-l from-[#55434c] via-[#81576b] to-[#b56d86] p-7 text-white shadow-lg md:p-10">
+              <span className="absolute -left-8 -top-12 size-52 rounded-full border-[25px] border-white/10" aria-hidden="true"/>
+              <p className="relative mb-3 text-sm font-bold text-pink-100">العبيدي لأناقة طفلك</p>
+              <h2 className="relative text-3xl font-black">أهلاً بيك، يوم جديد ومبيعات جديدة ✨</h2>
+              <p className="relative mt-3 text-white/80">منتجاتك، مخزونك وطلباتك… كلها بمكان واحد.</p>
+              <button onClick={()=>setTab("add")} className="relative mt-6 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 font-bold text-[#55434c] shadow"><Plus size={18}/> إضافة منتج جديد</button>
+            </section>
             <div className="mt-6 grid gap-4 sm:grid-cols-4">
               <Stat n={products.length} l="المنتجات" />
               <Stat n={totalStock} l="إجمالي المخزون" />
               <Stat n={lowItems.length} l="تنبيهات المخزون" />
               <Stat n={pending.length} l="طلبات تنتظر الموافقة" />
+            </div>
+            <h3 className="mb-4 mt-8 text-xl font-black">ابدأ شغلك بسرعة</h3>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <a href="/admin/pos" className="rounded-3xl border border-pink-100 bg-gradient-to-br from-pink-50 to-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-md"><span className="text-3xl">🛍️</span><b className="mb-2 mt-4 block text-lg">بيع المحل والأكواد</b><p className="text-sm text-stone-500">افتح صفحة البيع واستخدم زر المسح بالكاميرا الموجود داخلها.</p></a>
+              <button onClick={()=>setTab("inventory")} className="rounded-3xl border border-sky-100 bg-gradient-to-br from-sky-50 to-white p-6 text-right shadow-sm transition hover:-translate-y-1 hover:shadow-md"><span className="text-3xl">📦</span><b className="mb-2 mt-4 block text-lg">راجع المخزن</b><p className="text-sm text-stone-500">صور المنتجات والكميات المتوفرة وتحديث المخزون.</p></button>
+              <a href="/admin/sales" className="rounded-3xl border border-amber-100 bg-gradient-to-br from-amber-50 to-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-md"><span className="text-3xl">🧾</span><b className="mb-2 mt-4 block text-lg">طلبات ومبيعات</b><p className="text-sm text-stone-500">تابع الطلبات والشحن والمبيعات من مكان واحد.</p></a>
             </div>
           </>
         )}
@@ -1035,8 +1047,9 @@ function Check({ name, label }: any) {
 }
 function Stat({ n, l }: { n: number; l: string }) {
   return (
-    <div className="rounded-3xl bg-white p-5">
-      <b className="text-3xl">{n}</b>
+    <div className="relative overflow-hidden rounded-3xl border border-white bg-gradient-to-br from-white to-[#f8dce6]/40 p-6 shadow-[0_8px_30px_-15px_rgba(85,67,76,0.3)]">
+      <span className="mb-4 block h-1 w-8 rounded-full bg-[#d58fa7]"/>
+      <b className="text-4xl font-black">{n}</b>
       <p>{l}</p>
     </div>
   );

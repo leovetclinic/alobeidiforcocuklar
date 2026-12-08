@@ -74,6 +74,7 @@ const themeDefaults={themeBackground:"#fff9fb",themeText:"#55434c",themePrimary:
 export default function Admin() {
   const [scannerOpen,setScannerOpen]=useState(false);
   const [codesOpen,setCodesOpen]=useState(false);
+  const [mobileMenu,setMobileMenu]=useState(false);
   const [auth, setAuth] = useState<boolean | null>(null),
     [tab, setTab] = useState("dashboard"),
     [products, setProducts] = useState<P[]>([]),
@@ -311,7 +312,7 @@ export default function Admin() {
       dir="rtl"
       className="min-h-screen bg-[#fff9fb] md:grid md:grid-cols-[260px_1fr]"
     >
-      <aside className="bg-[#55434c] p-5 text-white">
+      <aside className={`admin-sidebar bg-[#55434c] p-5 text-white ${mobileMenu?"mobile-menu-open":""}`}><button type="button" className="mobile-only mobile-close" onClick={()=>setMobileMenu(false)}>إغلاق القائمة ×</button>
         <div className="flex items-start justify-between">
           <h1 className="flex items-center gap-2 text-xl font-black">
             <Baby /> إدارة العبيدي
@@ -409,7 +410,7 @@ export default function Admin() {
       </aside>
       {codesOpen&&<div role="dialog" aria-modal="true" aria-label="أكواد المنتجات" className="fixed inset-0 z-[200] overflow-auto bg-[#fff9fb]"><div className="sticky top-0 z-[210] flex justify-between border-b bg-white p-3"><b>أكواد المنتجات</b><button type="button" onClick={()=>setCodesOpen(false)} className="btn-soft">إغلاق والرجوع</button></div><POS labelsOnly embedded/></div>}
       {scannerOpen&&<div role="dialog" aria-modal="true" aria-label="مسح الباركود وقائمة البيع" className="fixed inset-0 z-[200] overflow-auto bg-[#fff9fb]"><div className="sticky top-0 z-[210] flex justify-between border-b bg-white p-3"><b>مسح الباركود وقائمة البيع</b><button type="button" onClick={()=>{setScannerOpen(false);load();}} className="btn-soft">إغلاق والرجوع</button></div><POS initialScan embedded/></div>}
-      <main className="min-w-0 p-4 md:p-8"><div className="modern-only mb-5 flex flex-wrap items-center justify-between gap-3"><label className="flex w-full max-w-md items-center gap-3 rounded-full border border-white bg-white/80 px-5 py-3 shadow-sm"><Search size={20}/><input className="min-w-0 flex-1 bg-transparent outline-none" placeholder="بحث عن منتج…" value={search} onChange={e=>{setSearch(e.target.value);if(e.target.value)setTab('products');}}/></label><span className="rounded-full bg-white px-4 py-2 text-sm shadow-sm">🧸 العبيدي · مدير المتجر</span></div>
+      <header className="mobile-only mobile-header"><button type="button" aria-label="عرض التنبيهات والقائمة" className="mobile-bell" onClick={()=>setMobileMenu(!mobileMenu)}><Bell size={27}/>{alerts>0&&<b>{alerts}</b>}</button><span className="mobile-header-art" aria-hidden="true"><ShopIllustration kind="dress" size={46}/><span>🧸</span></span><h1>إدارة العبيدي <Baby size={29}/></h1></header><main className="admin-main min-w-0 p-4 md:p-8"><div className="admin-search modern-only mb-5 flex flex-wrap items-center justify-between gap-3"><label className="flex w-full max-w-md items-center gap-3 rounded-full border border-white bg-white/80 px-5 py-3 shadow-sm"><Search size={20}/><input className="min-w-0 flex-1 bg-transparent outline-none" placeholder="بحث عن منتج…" value={search} onChange={e=>{setSearch(e.target.value);if(e.target.value)setTab('products');}}/></label><span className="rounded-full bg-white px-4 py-2 text-sm shadow-sm">🧸 العبيدي · مدير المتجر</span></div>
         {notice && (
           <div className="mb-5 rounded-xl bg-[#dff0f8] p-3">
             {notice}
@@ -427,14 +428,14 @@ export default function Admin() {
               <p className="relative mt-3 text-white/80">منتجاتك، مخزونك وطلباتك… كلها بمكان واحد.</p>
               <button onClick={()=>setTab("add")} className="relative mt-6 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 font-bold text-[#55434c] shadow"><Plus size={18}/> إضافة منتج جديد</button></div>
             </section>
-            <div className="mt-6 grid gap-4 sm:grid-cols-4">
+            <div className="dashboard-stats mt-6 grid gap-4 sm:grid-cols-4">
               <Stat n={products.length} l="المنتجات" />
               <Stat n={totalStock} l="إجمالي المخزون" />
               <Stat n={lowItems.length} l="تنبيهات المخزون" />
               <Stat n={pending.length} l="طلبات تنتظر الموافقة" />
             </div>
-            <h3 className="mb-4 mt-8 text-xl font-black">اختصارات إدارة المتجر</h3>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <h3 className="shortcuts-title mb-4 mt-8 text-xl font-black">اختصارات إدارة المتجر</h3><div className="mobile-only mobile-shortcuts"><a href="/admin/sales"><ShopIllustration kind="bag" size={64}/><b>المبيعات</b></a><a href="/admin/sales?view=archive"><ShopIllustration kind="box" size={64}/><b>الأرشيف</b></a><a href="/admin/categories"><Tags size={54}/><b>الأقسام</b></a><a href="/admin/pos"><ShopIllustration kind="scan" size={64}/><b>بيع المحل<br/>وأكواد المنتجات</b></a><a href="/admin/daily"><ShopIllustration kind="clipboard" size={58}/><b>الفاتورة اليومية</b></a><a href="/admin/statistics"><ShopIllustration kind="chart" size={58}/><b>الإيرادات والإحصائيات</b></a><a href="/admin/expenses"><ShopIllustration kind="bag" size={58}/><b>المصاريف</b></a><a href="/" target="_blank"><ExternalLink size={40}/><b>واجهة الزبون</b></a></div>
+            <div className="desktop-shortcuts grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <a href="/admin/pos" className="rounded-3xl border border-pink-100 bg-gradient-to-br from-pink-50 to-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-md"><ShopIllustration kind="scan" size={70}/><b className="mb-2 mt-4 block text-lg">بيع المحل والأكواد</b><p className="text-sm text-stone-500">افتح صفحة البيع واستخدم زر المسح بالكاميرا الموجود داخلها.</p></a>
               <button onClick={()=>setTab("inventory")} className="rounded-3xl border border-sky-100 bg-gradient-to-br from-sky-50 to-white p-6 text-right shadow-sm transition hover:-translate-y-1 hover:shadow-md"><ShopIllustration kind="box" size={70}/><b className="mb-2 mt-4 block text-lg">راجع المخزن</b><p className="text-sm text-stone-500">صور المنتجات والكميات المتوفرة وتحديث المخزون.</p></button>
               <a href="/admin/sales" className="rounded-3xl border border-amber-100 bg-gradient-to-br from-amber-50 to-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-md"><ShopIllustration kind="clipboard" size={70}/><b className="mb-2 mt-4 block text-lg">طلبات ومبيعات</b><p className="text-sm text-stone-500">تابع الطلبات والشحن والمبيعات من مكان واحد.</p></a>
@@ -483,7 +484,7 @@ export default function Admin() {
             save={saveSettings}
           />
         )}
-      </main>
+      </main><nav className="mobile-only mobile-bottom-nav" aria-label="التنقل الرئيسي">{[["dashboard","الرئيسية",LayoutDashboard],["products","المنتجات",Baby],["add","إضافة منتج",Plus],["inventory","المخزن",Archive],["settings","الإعدادات",SettingsIcon]].map(([id,label,Icon]:any)=><button type="button" key={id} aria-current={tab===id?"page":undefined} onClick={()=>{setTab(id);setMobileMenu(false);window.scrollTo({top:0,behavior:"smooth"});}}><Icon size={27}/><span>{label}</span></button>)}</nav>
     </div>
   );
 }

@@ -402,6 +402,7 @@ export default function Admin() {
             </button>
           ))}
         </nav>
+        <a href="/admin/statistics" className="mt-3 flex items-center gap-2 rounded-xl bg-white/15 p-3">📊 الإحصائيات والملخص المالي</a>
       </aside>
       {scannerOpen&&<div role="dialog" aria-modal="true" aria-label="مسح الباركود وقائمة البيع" className="fixed inset-0 z-[200] overflow-auto bg-[#fff9fb]"><div className="sticky top-0 z-[210] flex justify-between border-b bg-white p-3"><b>مسح الباركود وقائمة البيع</b><button type="button" onClick={()=>{setScannerOpen(false);load();}} className="btn-soft">إغلاق والرجوع</button></div><POS initialScan embedded/></div>}
       <main className="min-w-0 p-4 md:p-8">

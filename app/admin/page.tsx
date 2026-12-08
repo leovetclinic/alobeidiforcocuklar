@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import {AppearanceSettings} from "@/components/admin-appearance";
 import {AdminOverview} from "@/components/admin-overview";
+import {ShopIllustration} from "@/components/shop-illustration";
 import POS from "@/app/admin/pos/page";
 import { compressProductImage } from "@/lib/compress-image";
 type Img = {
@@ -385,7 +386,7 @@ export default function Admin() {
             <Tags /> الأقسام
           </a>
         </div>
-        <a href="/admin/pos" className="mt-4 flex gap-2 rounded-xl bg-white/15 p-3">📷 بيع المحل وأكواد المنتجات</a>
+        <a href="/admin/pos" className="mt-4 flex gap-2 rounded-xl bg-white/15 p-3"><ShopIllustration kind="scan" size={34}/> بيع المحل وأكواد المنتجات</a>
         <nav className="mt-5 space-y-2">
           {[
             ["dashboard", "الرئيسية", LayoutDashboard],
@@ -399,7 +400,7 @@ export default function Admin() {
               onClick={() => setTab(id)}
               className={`flex w-full gap-2 rounded-xl p-3 ${tab === id ? "bg-white/15" : ""}`}
             >
-              <I />
+              <span className="modern-only"><ShopIllustration kind={id==='products'?'dress':id==='inventory'?'box':id==='add'?'bag':id==='dashboard'?'chart':'clipboard'} size={32}/></span><span className="classic-only"><I /></span>
               {label}
             </button>
           ))}
@@ -422,7 +423,7 @@ export default function Admin() {
               <div className="hero-copy"><p className="relative mb-3 text-sm font-bold text-pink-100">العبيدي لأناقة طفلك</p>
               <h2 className="relative text-3xl font-black md:pl-40">أهلاً بيك، يوم جديد ومبيعات جديدة ✨</h2>
               <p className="relative mt-3 text-white/80">منتجاتك، مخزونك وطلباتك… كلها بمكان واحد.</p>
-              <button onClick={()=>setTab("add")} className="relative mt-6 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 font-bold text-[#55434c] shadow"><Plus size={18}/> إضافة منتج جديد</button></div><div className="candy-art" aria-hidden="true">{[0,1,2].map((n)=>{const image=products.flatMap(p=>p.variants.flatMap(v=>v.images)).filter(x=>x.imageUrl||x.url)[n];return <span className="outfit" key={n}>{image?<img src={image.imageUrl||image.url} alt=""/>:<span className="text-6xl">{['🧸','👗','👕'][n]}</span>}</span>})}</div>
+              <button onClick={()=>setTab("add")} className="relative mt-6 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 font-bold text-[#55434c] shadow"><Plus size={18}/> إضافة منتج جديد</button></div>
             </section>
             <div className="mt-6 grid gap-4 sm:grid-cols-4">
               <Stat n={products.length} l="المنتجات" />
@@ -432,9 +433,9 @@ export default function Admin() {
             </div>
             <h3 className="mb-4 mt-8 text-xl font-black">اختصارات إدارة المتجر</h3>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              <a href="/admin/pos" className="rounded-3xl border border-pink-100 bg-gradient-to-br from-pink-50 to-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-md"><span className="text-3xl">🛍️</span><b className="mb-2 mt-4 block text-lg">بيع المحل والأكواد</b><p className="text-sm text-stone-500">افتح صفحة البيع واستخدم زر المسح بالكاميرا الموجود داخلها.</p></a>
-              <button onClick={()=>setTab("inventory")} className="rounded-3xl border border-sky-100 bg-gradient-to-br from-sky-50 to-white p-6 text-right shadow-sm transition hover:-translate-y-1 hover:shadow-md"><span className="text-3xl">📦</span><b className="mb-2 mt-4 block text-lg">راجع المخزن</b><p className="text-sm text-stone-500">صور المنتجات والكميات المتوفرة وتحديث المخزون.</p></button>
-              <a href="/admin/sales" className="rounded-3xl border border-amber-100 bg-gradient-to-br from-amber-50 to-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-md"><span className="text-3xl">🧾</span><b className="mb-2 mt-4 block text-lg">طلبات ومبيعات</b><p className="text-sm text-stone-500">تابع الطلبات والشحن والمبيعات من مكان واحد.</p></a>
+              <a href="/admin/pos" className="rounded-3xl border border-pink-100 bg-gradient-to-br from-pink-50 to-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-md"><ShopIllustration kind="scan" size={70}/><b className="mb-2 mt-4 block text-lg">بيع المحل والأكواد</b><p className="text-sm text-stone-500">افتح صفحة البيع واستخدم زر المسح بالكاميرا الموجود داخلها.</p></a>
+              <button onClick={()=>setTab("inventory")} className="rounded-3xl border border-sky-100 bg-gradient-to-br from-sky-50 to-white p-6 text-right shadow-sm transition hover:-translate-y-1 hover:shadow-md"><ShopIllustration kind="box" size={70}/><b className="mb-2 mt-4 block text-lg">راجع المخزن</b><p className="text-sm text-stone-500">صور المنتجات والكميات المتوفرة وتحديث المخزون.</p></button>
+              <a href="/admin/sales" className="rounded-3xl border border-amber-100 bg-gradient-to-br from-amber-50 to-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-md"><ShopIllustration kind="clipboard" size={70}/><b className="mb-2 mt-4 block text-lg">طلبات ومبيعات</b><p className="text-sm text-stone-500">تابع الطلبات والشحن والمبيعات من مكان واحد.</p></a>
             </div><AdminOverview orders={orders}/>
           </>
         )}
@@ -1055,7 +1056,7 @@ function Check({ name, label }: any) {
 function Stat({ n, l }: { n: number; l: string }) {
   return (
     <div className="candy-stat relative overflow-hidden rounded-3xl border border-white bg-gradient-to-br from-white to-[#f8dce6]/40 p-6 shadow-[0_8px_30px_-15px_rgba(85,67,76,0.3)]">
-      <span className="mb-4 block h-1 w-8 rounded-full bg-[#d58fa7]"/>
+      <span className="stat-illustration modern-only"><ShopIllustration kind={l==='المنتجات'?'dress':l==='طلبات تنتظر الموافقة'?'clipboard':'box'} size={76} alert={l==='تنبيهات المخزون'}/></span><span className="mb-4 block h-1 w-8 rounded-full bg-[#d58fa7]"/>
       <b className="text-4xl font-black">{n}</b>
       <p>{l}</p>
     </div>

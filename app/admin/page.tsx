@@ -424,7 +424,7 @@ export default function Admin() {
               <Stat n={lowItems.length} l="تنبيهات المخزون" />
               <Stat n={pending.length} l="طلبات تنتظر الموافقة" />
             </div>
-            <h3 className="mb-4 mt-8 text-xl font-black">ابدأ شغلك بسرعة</h3>
+            <h3 className="mb-4 mt-8 text-xl font-black">اختصارات إدارة المتجر</h3>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <a href="/admin/pos" className="rounded-3xl border border-pink-100 bg-gradient-to-br from-pink-50 to-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-md"><span className="text-3xl">🛍️</span><b className="mb-2 mt-4 block text-lg">بيع المحل والأكواد</b><p className="text-sm text-stone-500">افتح صفحة البيع واستخدم زر المسح بالكاميرا الموجود داخلها.</p></a>
               <button onClick={()=>setTab("inventory")} className="rounded-3xl border border-sky-100 bg-gradient-to-br from-sky-50 to-white p-6 text-right shadow-sm transition hover:-translate-y-1 hover:shadow-md"><span className="text-3xl">📦</span><b className="mb-2 mt-4 block text-lg">راجع المخزن</b><p className="text-sm text-stone-500">صور المنتجات والكميات المتوفرة وتحديث المخزون.</p></button>

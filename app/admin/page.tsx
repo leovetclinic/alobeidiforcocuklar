@@ -500,7 +500,7 @@ function ProductForm({
   return (
     <>
       <h2 className="text-3xl font-black">إضافة منتج</h2>
-      <form onSubmit={save} className="mt-5 space-y-5">
+      <form onSubmit={save} className="product-create-form mt-5 space-y-5">
         <section className="grid gap-4 rounded-3xl bg-white p-5 md:grid-cols-2">
           <Field name="name" label="اسم المنتج *" required />
           <Field name="sku" label="كود المنتج (اختياري — يتولد تلقائياً)" />
@@ -711,7 +711,7 @@ function Products({
         colors={colors}
         ages={ages}
       />
-      <div className="mt-5 overflow-x-auto rounded-2xl bg-white">
+      <div className="product-table-wrap mt-5 overflow-x-auto rounded-2xl bg-white">
         <table className="w-full min-w-[850px] text-right">
           <thead>
             <tr>
@@ -728,22 +728,22 @@ function Products({
           <tbody>
             {products.map((p: P, i: number) => (
               <tr id={`product-${p.id}`} key={p.id} className="border-t scroll-mt-6">
-                <td>{i + 1}</td>
-                <td>
+                <td data-label="التسلسل">{i + 1}</td>
+                <td data-label="الصور">
                   <div className="flex max-w-56 gap-1 overflow-x-auto">
                     {Array.from(new Map(p.variants.flatMap((v) => v.images).map((image) => [image.url || image.imageUrl, image])).values()).map((image) => (
                       <img key={image.url || image.imageUrl} src={image.url || image.imageUrl} alt={p.name} className="size-14 shrink-0 rounded-xl object-cover" />
                     ))}
                   </div>
                 </td>
-                <td>{p.sku}</td>
-                <td>
+                <td data-label="SKU">{p.sku}</td>
+                <td data-label="المنتج">
                   <b>{p.name}</b>
                 </td>
-                <td>{p.gender || "—"}</td>
-                <td>{p.price.toLocaleString()} د.ع</td>
-                <td>{p.variants.reduce((s, v) => s + v.stock, 0)}</td>
-                <td>
+                <td data-label="الجنس">{p.gender || "—"}</td>
+                <td data-label="السعر">{p.price.toLocaleString()} د.ع</td>
+                <td data-label="القطع">{p.variants.reduce((s, v) => s + v.stock, 0)}</td>
+                <td data-label="الإجراءات">
                   <a
                     href={`/admin/products/${p.id}?returnProduct=${p.id}`}
                     className="ml-3 font-bold text-[#b56d86]"
@@ -784,28 +784,28 @@ function Inventory({ products, search, setSearch, stock }: any) {
           p.variants.map((v) => (
             <div
               key={v.id}
-              className="grid items-center gap-3 rounded-2xl bg-white p-4 md:grid-cols-[1fr_1fr_130px_160px]"
+              className="inventory-row grid items-center gap-3 rounded-2xl bg-white p-4 md:grid-cols-[1fr_1fr_130px_160px]"
             >
-              <div className="flex items-center gap-3">
+              <div className="inventory-identity flex items-center gap-3">
                 {(v.images?.[0]?.imageUrl || v.images?.[0]?.url || p.variants.flatMap(x=>x.images || []).find(x=>x.imageUrl || x.url)?.imageUrl || p.variants.flatMap(x=>x.images || []).find(x=>x.imageUrl || x.url)?.url) ? <img
                   src={v.images?.[0]?.imageUrl || v.images?.[0]?.url || p.variants.flatMap(x=>x.images || []).find(x=>x.imageUrl || x.url)?.imageUrl || p.variants.flatMap(x=>x.images || []).find(x=>x.imageUrl || x.url)?.url}
                   alt={p.name} loading="lazy" className="size-20 shrink-0 rounded-xl border bg-white object-contain"
                 /> : <span className="grid size-20 shrink-0 place-items-center rounded-xl bg-stone-100 text-xs">بدون صورة</span>}
                 <div><b>{p.name}</b><small className="mt-1 block">المتوفر: <strong>{v.stock}</strong> قطعة</small></div>
               </div>
-              <span>
+              <span className="inventory-variant">
                 {v.colorName} {v.size && `• ${v.size}`} {v.age && `• ${v.age}`}
               </span>
-              <span>
+              <span className="inventory-status">
                 {v.stock === 0
                   ? "🔴 نفذت"
                   : v.stock <= 3
                     ? "🟠 قليل"
                     : "🟢 متوفر"}
               </span>
-              <div className="flex gap-2">
+              <div className="inventory-controls flex gap-2">
                 <input
-                  type="number"
+                  aria-label={`عدد قطع ${p.name}`} type="number"
                   min="0"
                   value={draft[v.id!] ?? v.stock}
                   onChange={(e) =>
@@ -816,7 +816,7 @@ function Inventory({ products, search, setSearch, stock }: any) {
                 <button
                   onClick={() => stock(p.id, v.id, draft[v.id!] ?? v.stock)}
                   className="rounded-xl bg-[#dff0f8] p-3"
-                  title="حفظ"
+                  title="حفظ" aria-label={`حفظ مخزون ${p.name}`}
                 >
                   <Save />
                 </button>
@@ -931,7 +931,7 @@ function SettingsForm({ settings, setSettings, save }: any) {
   return (
     <>
       <AppearanceSettings/>
-      <div className="flex justify-between">
+      <div className="settings-heading flex justify-between">
         <h2 className="text-3xl font-black">الإعدادات</h2>
         <div className="flex gap-2">
           <a href="/admin/banners" className="btn-soft">
@@ -950,7 +950,7 @@ function SettingsForm({ settings, setSettings, save }: any) {
       </div>
       <form
         onSubmit={save}
-        className="mt-5 grid gap-4 rounded-3xl bg-white p-5 md:grid-cols-2"
+        className="store-settings-form mt-5 grid gap-4 rounded-3xl bg-white p-5 md:grid-cols-2"
       >
         <div className="flex items-center gap-4 md:col-span-2">
           {settings.logo ? (

@@ -45,3 +45,7 @@
 .admin-candy .shop-illustration{flex-shrink:0;transition:transform .25s}
 .admin-candy a:hover>.shop-illustration,.admin-candy button:hover>.shop-illustration{transform:translateY(-3px) rotate(-3deg)}
 @media(max-width:767px){.admin-candy .candy-hero .hero-copy{padding-left:0;padding-top:125px}.admin-candy .candy-hero .hero-scan{left:20px!important;top:15px!important;width:105px;min-height:100px}.admin-candy .candy-stat{padding-right:100px!important}}
+
+.admin-candy .candy-hero .hero-codes{left:170px!important}
+.admin-candy .candy-hero .hero-copy{padding-left:325px}
+@media(max-width:767px){.admin-candy .candy-hero .hero-codes{left:138px!important}.admin-candy .candy-hero .hero-copy{padding-left:0}}

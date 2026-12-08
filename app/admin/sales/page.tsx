@@ -111,8 +111,8 @@ export default function Sales() {
     finally {setWorking("");}
   }
   return (
-    <main dir="rtl" className="relative min-h-screen overflow-hidden bg-[#fff9fb] p-4 md:p-8">
-      <i className="pointer-events-none absolute right-[4%] top-28 size-32 animate-pulse rounded-full bg-[#f8dce6]/60"/><i className="pointer-events-none absolute bottom-20 left-[3%] size-44 animate-pulse rounded-full bg-[#dff0f8]/60 [animation-delay:500ms]"/>
+    <main dir="rtl" className="admin-main sales-page relative min-h-screen overflow-hidden bg-[#fff9fb] p-4 md:p-8">
+      
       <div className="mx-auto max-w-6xl">
         <a href="/admin" className="inline-flex gap-2">
           <ArrowRight /> رجوع للوحة
@@ -125,7 +125,7 @@ export default function Sales() {
             </span>
           )}
         </div>
-        <div className="mt-5 grid grid-cols-2 gap-3 rounded-3xl bg-white p-2 shadow-sm">
+        <div className="sales-view-tabs mt-5 grid grid-cols-2 gap-3 rounded-3xl bg-white p-2 shadow-sm">
           <button type="button" onClick={()=>changeView("active")} className={`rounded-2xl px-4 py-3 font-black transition ${view==="active"?"bg-[#55434c] text-white":"bg-[#fff9fb] text-[#55434c]"}`}>
             الطلبات الحالية ({activeOrders.length})
           </button>
@@ -134,7 +134,7 @@ export default function Sales() {
           </button>
         </div>
         {notice && <p className="my-4 rounded-xl bg-[#dff0f8] p-3">{notice}</p>}
-        <div className="my-6 grid gap-4 sm:grid-cols-4">
+        <div className="sales-metrics my-6 grid gap-4 sm:grid-cols-4">
           <Card label="منتجات تنتظر" value={pending.length + ""} />
           <Card
             label="قطع مباعة"
@@ -165,7 +165,7 @@ export default function Sales() {
                 key={o.id}
                 className="relative scroll-mt-6 overflow-hidden rounded-3xl bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
               >
-                <span className="absolute -left-8 -top-8 size-24 rounded-full bg-[#f8dce6]/40"/>
+                
                 <div className="flex justify-between gap-3">
                   <div>
                     <b>{o.orderNumber}</b>

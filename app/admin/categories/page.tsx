@@ -10,11 +10,11 @@ export default function Categories(){const [cats,setCats]=useState<Cat[]>([]),[n
  async function presets(){await fetch('/api/categories',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'installPresets'})});setNotice('تمت إضافة الأقسام والفرعيات المقترحة، وتكدر تعدل أو تحذف أي واحد');load()}
  async function save(c:Cat){const r=await fetch(`/api/categories/${c.id}`,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify(c)});if(r.ok)setNotice('تم حفظ التعديل')}
  async function remove(id:number){if(!confirm('هل أنت متأكد من حذف القسم؟'))return;const r=await fetch(`/api/categories/${id}`,{method:'DELETE'});if(r.ok){setNotice('تم حذف القسم');load()}else setNotice((await r.json()).error||'تعذر الحذف')}
- return <main dir="rtl" className="min-h-screen bg-[#fff9fb] p-4 md:p-8"><div className="mx-auto max-w-6xl">
+ return <main dir="rtl" className="admin-main categories-page min-h-screen bg-[#fff9fb] p-4 md:p-8"><div className="mx-auto max-w-6xl">
   <a href="/admin" className="inline-flex gap-2"><ArrowRight/> رجوع للوحة</a>
   <div className="mt-5 flex flex-wrap justify-between gap-3"><div><h1 className="text-3xl font-black">إدارة الأقسام</h1><p>اختر شكل القسم ومحتواه: صورة أو كتابة أو إيموجي.</p></div><button onClick={presets} className="btn-soft">إضافة المقترحات الكاملة</button></div>
   {notice&&<p className="my-4 rounded-xl bg-[#dff0f8] p-3">{notice}</p>}
-  <form onSubmit={add} className="my-6 grid gap-3 rounded-3xl bg-white p-5 md:grid-cols-3">
+  <form onSubmit={add} className="category-add-form my-6 grid gap-3 rounded-3xl bg-white p-5 md:grid-cols-3">
    <label>اسم القسم<input required value={name} onChange={e=>setName(e.target.value)} className="input"/></label>
    <label>شكل القسم<ShapeSelect value={displayShape} onChange={setDisplayShape}/></label>
    <label>المحتوى داخل القسم<ModeSelect value={displayMode} onChange={setDisplayMode}/></label>
@@ -24,7 +24,7 @@ export default function Categories(){const [cats,setCats]=useState<Cat[]>([]),[n
    <Preview name={name||"اسم القسم"} icon={icon} imageUrl={imageUrl} mode={displayMode} shape={displayShape}/>
    <button className="btn-soft self-end"><Plus/> إضافة القسم</button>
   </form>
-  <div className="space-y-4">{cats.map((c,i)=><section key={c.id} className="grid items-end gap-3 rounded-3xl bg-white p-4 md:grid-cols-4">
+  <div className="space-y-4">{cats.map((c,i)=><section key={c.id} className="category-edit-card grid items-end gap-3 rounded-3xl bg-white p-4 md:grid-cols-4">
    <b>#{i+1}</b>
    <label>اسم القسم<input value={c.name} onChange={e=>setCats(xs=>xs.map(x=>x.id===c.id?{...x,name:e.target.value}:x))} className="input"/></label>
    <label>الشكل<ShapeSelect value={c.displayShape||"rounded"} onChange={v=>setCats(xs=>xs.map(x=>x.id===c.id?{...x,displayShape:v}:x))}/></label>
@@ -41,4 +41,4 @@ export default function Categories(){const [cats,setCats]=useState<Cat[]>([]),[n
 function ShapeSelect({value,onChange}:{value:string;onChange:(v:string)=>void}){return <select value={value} onChange={e=>onChange(e.target.value)} className="input"><option value="rounded">مستطيل مستدير</option><option value="rectangle">مستطيل</option><option value="square">مربع</option><option value="circle">دائرة</option></select>}
 function ModeSelect({value,onChange}:{value:string;onChange:(v:string)=>void}){return <select value={value} onChange={e=>onChange(e.target.value)} className="input"><option value="icon">إيموجي + كتابة</option><option value="image">صورة + كتابة</option><option value="text">كتابة فقط</option></select>}
 function IconSelect({value,onChange}:{value:string;onChange:(v:string)=>void}){return <select value={value} onChange={e=>onChange(e.target.value)} className="input text-xl">{icons.map(x=><option key={x}>{x}</option>)}</select>}
-function Preview({name,icon,imageUrl,mode,shape}:{name:string;icon:string;imageUrl:string|null;mode:string;shape:string}){const box=shape==="circle"?"size-28 rounded-full":shape==="square"?"size-28 rounded-3xl":"h-24 w-44 rounded-3xl";return <div className="grid place-items-center"><div className={["grid place-items-center overflow-hidden border bg-[#fff9fb] p-3 text-center",box].join(" ")}>{mode==="image"&&imageUrl?<img src={imageUrl} className="mb-1 size-14 rounded-xl object-cover" alt=""/>:mode==="icon"?<span className="text-2xl">{icon}</span>:null}<b className="text-sm">{name}</b></div><small>معاينة</small></div>}
+function Preview({name,icon,imageUrl,mode,shape}:{name:string;icon:string;imageUrl:string|null;mode:string;shape:string}){const box=shape==="circle"?"size-28 rounded-full":shape==="square"?"size-28 rounded-3xl":"h-24 w-44 rounded-3xl";return <div className="category-preview grid place-items-center"><div className={["grid place-items-center overflow-hidden border bg-[#fff9fb] p-3 text-center",box].join(" ")}>{mode==="image"&&imageUrl?<img src={imageUrl} className="mb-1 size-14 rounded-xl object-cover" alt=""/>:mode==="icon"?<span className="text-2xl">{icon}</span>:null}<b className="text-sm">{name}</b></div><small>معاينة</small></div>}

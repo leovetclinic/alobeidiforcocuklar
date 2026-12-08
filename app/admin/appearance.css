@@ -242,3 +242,62 @@
 .label-print-panel .btn-soft{font-size:11px!important;padding:8px 6px!important;min-height:35px;justify-content:center}
 .label-print-panel>button:last-child{width:100%;background:#f2dced;font-size:13px!important;font-weight:bold}
 }
+
+.admin-candy .section-banner{background:linear-gradient(115deg,#f8d6e8,#f1e0fb,#e8f7f2)!important;color:#55275e!important;border:1px solid white;box-shadow:0 7px 20px #a665a91a}
+.admin-candy .section-banner p{color:#805b80!important}
+.admin-candy .sales-view-tabs button[class*="bg-[#55434c]"]{background:linear-gradient(130deg,#d58db7,#ba91ce)!important}
+.admin-candy .mobile-customer-link{order:2;display:flex;align-items:center;gap:4px;font-size:10px;padding:7px 8px;border-radius:12px;background:#fff9;box-shadow:0 2px 6px #975f8e12;white-space:nowrap}
+@media(max-width:767px){
+.admin-candy .statistics-page,.admin-candy .categories-page,.admin-candy .sales-page{padding:12px 10px 25px!important}
+.admin-candy .statistics-page h1,.admin-candy .categories-page h1,.admin-candy .sales-page h1{font-size:22px;line-height:1.5}
+.admin-candy .section-banner{padding:14px!important;margin:12px 0!important;border-radius:20px!important}
+.admin-candy .section-banner h1{font-size:21px!important;margin-top:4px}
+.admin-candy .section-banner p{font-size:11px;margin-top:4px}
+.admin-candy .statistics-filters{padding:12px!important;margin-bottom:12px}
+.admin-candy .statistics-filters>div:first-child{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.admin-candy .statistics-filters>div:nth-child(2){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px}
+.admin-candy .statistics-filters .btn-soft{padding:7px;font-size:11px;justify-content:center}
+.admin-candy .statistics-filters>p{font-size:10px;line-height:1.6;margin-top:7px}
+.admin-candy .statistics-metrics,.admin-candy .sales-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.admin-candy .statistics-metrics>div,.admin-candy .sales-metrics>div{padding:12px!important;border:1px solid white;border-radius:18px;background:linear-gradient(140deg,white,#fbe9f4);box-shadow:0 4px 13px #a56b9b10}
+.admin-candy .statistics-metrics>div:nth-child(even),.admin-candy .sales-metrics>div:nth-child(even){background:linear-gradient(140deg,white,#e7f7f2)}
+.admin-candy .statistics-metrics p,.admin-candy .sales-metrics p{font-size:11px;margin-bottom:6px}
+.admin-candy .statistics-metrics b,.admin-candy .sales-metrics b{font-size:19px;line-height:1.5}
+.admin-candy .statistics-page details{padding:10px!important;margin:10px 0}
+.admin-candy .statistics-page summary{font-size:13px}
+.admin-candy .finance-charts .gap-5{gap:10px}
+.admin-candy .finance-charts section{padding:12px!important;border-radius:19px!important}
+.admin-candy .finance-charts section h2{font-size:14px!important;margin-bottom:8px}
+.admin-candy .finance-charts .h-64,.admin-candy .finance-charts .h-80{height:210px}
+.admin-candy .finance-charts div[dir="ltr"][style]{max-height:320px}
+.admin-candy .finance-charts section>.grid.items-center{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.admin-candy .finance-charts .max-h-72{max-height:200px}
+.admin-candy .finance-charts .text-sm{font-size:10px}
+.admin-candy .finance-charts .my-3{margin-top:7px;margin-bottom:7px}
+.admin-candy .finance-charts .text-2xl{font-size:20px}
+.admin-candy .finance-charts button{padding:6px 9px;font-size:11px}
+.admin-candy .statistics-page fieldset{grid-template-columns:repeat(2,minmax(0,1fr))}
+.admin-candy .categories-page>div>div.mt-5{gap:8px;margin-top:12px}
+.admin-candy .categories-page p{font-size:11px}
+.admin-candy .categories-page .btn-soft{font-size:11px;padding:8px 10px}
+.admin-candy .category-add-form,.admin-candy .category-edit-card{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px!important;gap:8px!important;margin-top:12px!important;margin-bottom:12px!important;border-radius:18px!important}
+.admin-candy .category-edit-card>b{grid-column:1/-1;font-size:11px;color:#a27d9d}
+.admin-candy .category-edit-card>label:nth-child(2){grid-column:1/-1}
+.admin-candy .category-preview>div{width:90px;height:58px;padding:5px;border-radius:13px}
+.admin-candy .category-preview b{font-size:10px}
+.admin-candy .category-preview img{width:28px;height:28px}
+.admin-candy .category-preview span{font-size:18px}
+.admin-candy .category-preview small{font-size:9px}
+.admin-candy .category-edit-card>div:last-child{justify-content:flex-end;align-self:center}
+.admin-candy .category-edit-card>div:last-child button{padding:8px}
+.admin-candy .sales-view-tabs{gap:7px;padding:6px;margin-top:13px}
+.admin-candy .sales-view-tabs button{padding:10px 7px;font-size:12px;border-radius:13px}
+.admin-candy .sales-page article{padding:12px!important;border-radius:18px!important}
+.admin-candy .sales-page article img,.admin-candy .sales-page article .size-24{width:48px;height:48px}
+.admin-candy .sales-page article p{font-size:12px;line-height:1.7}
+.admin-candy .sales-page article button{min-height:36px;min-width:0;padding:7px 9px;font-size:11px}
+.admin-candy .sales-page article svg{width:18px;height:18px}
+.admin-candy .sales-page article .my-5{margin-top:12px;margin-bottom:12px;padding:10px}
+.admin-candy .sales-page article .py-4{padding-top:10px;padding-bottom:10px}
+.admin-candy .sales-page article .gap-3{gap:8px}
+}

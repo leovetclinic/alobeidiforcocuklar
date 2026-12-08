@@ -1,8 +1,11 @@
 import { env } from 'cloudflare:workers';
 import { requireAdmin } from '@/lib/auth';
-export async function GET() {
+export async function GET(req:Request) {
  if (!await requireAdmin()) return Response.json({error:'غير مخول'},{status:401});
- const {results}=await env.DB.prepare('SELECT * FROM shop_sales ORDER BY created_at DESC LIMIT 100').all();
+ const day=new URL(req.url).searchParams.get('day');
+ if(day&&!/^\d{4}-\d{2}-\d{2}$/.test(day))return Response.json({error:'تاريخ غير صحيح'},{status:400});
+ const start=day?Date.parse(day+'T00:00:00+03:00'):0;
+ const {results}=day?await env.DB.prepare('SELECT * FROM shop_sales WHERE created_at>=? AND created_at<? ORDER BY created_at DESC').bind(start,start+86400000).all():await env.DB.prepare('SELECT * FROM shop_sales ORDER BY created_at DESC LIMIT 100').all();
  return Response.json({sales:results.map((s:any)=>({...s,items:JSON.parse(s.items)}))});
 }
 export async function POST(req:Request) {

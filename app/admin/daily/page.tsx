@@ -1,0 +1,5 @@
+"use client";
+import {useEffect,useState} from 'react';
+import POS from '@/app/admin/pos/page';
+const today=()=>new Date(Date.now()+10800000).toISOString().slice(0,10);
+export default function Daily(){const [data,setData]=useState<any>(null);async function refresh(){try{const r=await fetch(`/api/statistics?from=${today()}&to=${today()}`,{cache:'no-store'});if(r.ok)setData(await r.json());}catch{}}useEffect(()=>{refresh();const t=setInterval(refresh,20000);return()=>clearInterval(t);},[]);return <main dir="rtl"><div className="p-5"><a href="/admin">← لوحة المدير</a><h1 className="my-4 text-3xl font-black">الفاتورة اليومية</h1><p>{today()} · المبيعات المؤكدة تضاف للإيرادات تلقائياً</p><div className="my-4 grid gap-3 sm:grid-cols-3">{[['مبيعات الموقع المُسلّمة',data?.totals.website],['بيع المحل',data?.totals.shop],['مجموع مبيعات اليوم',(data?.totals.website||0)+(data?.totals.shop||0)]].map(([label,value])=><div key={label} className="overview-card"><span>{label}</span><b className="mt-2 block text-2xl">{data?Number(value||0).toLocaleString('en-US')+' د.ع':'…'}</b></div>)}</div></div><POS dailyOnly onSale={refresh}/></main>}

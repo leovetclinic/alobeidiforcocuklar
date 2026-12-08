@@ -33,3 +33,15 @@
 .admin-candy .candy-stat:nth-child(2){background:linear-gradient(140deg,white,#d9f6ee)!important}.admin-candy .candy-stat:nth-child(2):before{content:'📦'}
 .admin-candy .candy-stat:nth-child(3){background:linear-gradient(140deg,white,#eee0ff)!important}.admin-candy .candy-stat:nth-child(3):before{content:'📦❗';font-size:32px}
 .admin-candy .candy-stat:nth-child(4){background:linear-gradient(140deg,white,#fff0da)!important}.admin-candy .candy-stat:nth-child(4):before{content:'📋'}
+
+/* Dedicated scan shortcut and illustrated badges never overlap their values. */
+.admin-candy .candy-art{display:none!important}
+.admin-candy .candy-hero .hero-copy{padding-left:190px}
+.admin-candy .candy-hero .hero-scan{position:absolute!important;left:28px!important;top:28px!important;bottom:auto!important;width:125px;min-height:115px;justify-content:center;box-shadow:0 10px 20px #884b9a26,inset 0 2px white}
+.admin-candy .candy-stat{padding-right:110px!important}
+.admin-candy .candy-stat:before{content:none!important}
+.admin-candy .stat-illustration{position:absolute;right:18px;top:22px}
+.admin-candy .classic-only{display:none}.admin-classic .classic-only{display:contents}
+.admin-candy .shop-illustration{flex-shrink:0;transition:transform .25s}
+.admin-candy a:hover>.shop-illustration,.admin-candy button:hover>.shop-illustration{transform:translateY(-3px) rotate(-3deg)}
+@media(max-width:767px){.admin-candy .candy-hero .hero-copy{padding-left:0;padding-top:125px}.admin-candy .candy-hero .hero-scan{left:20px!important;top:15px!important;width:105px;min-height:100px}.admin-candy .candy-stat{padding-right:100px!important}}

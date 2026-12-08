@@ -104,25 +104,25 @@ export function ProductLabelPrinter({ product, close }: { product: Product; clos
       </style></head><body>${label.repeat(copies)}</body></html>`;
     document.body.appendChild(iframe);
   }
-  return <div className="fixed inset-0 z-[150] overflow-y-auto bg-black/50 p-4" role="dialog" aria-modal="true" aria-label="حجم ملصق المنتج">
-    <div className="mx-auto max-w-lg rounded-2xl bg-white p-5" dir="rtl">
+  return <div className="label-print-overlay fixed inset-0 z-[300] overflow-y-auto bg-black/50 p-4" role="dialog" aria-modal="true" aria-label="حجم ملصق المنتج">
+    <div className="label-print-panel mx-auto max-w-lg rounded-2xl bg-white p-5" dir="rtl">
       <div className="flex justify-between gap-3"><h2 className="text-xl font-bold">طباعة كود: {product.name}</h2><button type="button" onClick={close} aria-label="إغلاق">✕</button></div>
-      <div className="my-4 grid grid-cols-2 gap-3">
+      <div className="label-dimensions my-4 grid grid-cols-2 gap-3">
         <label>العرض (ملم)<input type="number" min="20" max="210" step="0.5" className="input" value={width} onChange={e=>setWidth(+e.target.value)}/></label>
         <label>الارتفاع (ملم)<input type="number" min="25" max="297" step="0.5" className="input" value={height} onChange={e=>setHeight(+e.target.value)}/></label>
         <label>عدد النسخ<input type="number" min="1" max="100" className="input" value={copies} onChange={e=>setCopies(+e.target.value)}/></label>
       </div>
-      <div className="my-3 flex flex-wrap gap-2">{[[50,25],[30,30],[40,40],[50,30],[50,50],[60,40],[100,50]].map(([w,h])=><button type="button" className="rounded-lg border px-3 py-2" key={`${w}-${h}`} onClick={()=>{setWidth(w);setHeight(h)}}>{w} × {h} ملم</button>)}</div>
-      {valid && <div className="my-4 overflow-auto rounded-xl bg-stone-100 p-4"><div dir="ltr" style={{width:`${width}mm`,height:`${height}mm`,padding:"1mm",gap:"1mm",boxSizing:"border-box"}} className="mx-auto flex shrink-0 items-center justify-center overflow-hidden border bg-white text-black"><div style={{width:`${qrSize}mm`,height:`${qrSize}mm`,flexShrink:0}} dangerouslySetInnerHTML={{__html:svg}}/><div style={{flex:1,minWidth:0,overflowWrap:"anywhere",maxHeight:"100%",overflow:"hidden",textAlign:"center"}}><b dir="rtl" style={{fontSize:"9pt",lineHeight:1.3,display:"block"}}>{product.name}</b><small dir="ltr" style={{fontSize:"8pt",fontWeight:"bold",display:"block",marginTop:"1mm"}}>{product.sku}</small></div></div></div>}
+      <details className="label-presets"><summary>مقاسات جاهزة أخرى</summary><div className="my-3 flex flex-wrap gap-2">{[[50,25],[30,30],[40,40],[50,30],[50,50],[60,40],[100,50]].map(([w,h])=><button type="button" className="rounded-lg border px-3 py-2" key={`${w}-${h}`} onClick={()=>{setWidth(w);setHeight(h)}}>{w} × {h} ملم</button>)}</div></details>
+      {valid && <div className="label-preview my-4 overflow-auto rounded-xl bg-stone-100 p-4"><div dir="ltr" style={{width:`${width}mm`,height:`${height}mm`,padding:"1mm",gap:"1mm",boxSizing:"border-box"}} className="mx-auto flex shrink-0 items-center justify-center overflow-hidden border bg-white text-black"><div style={{width:`${qrSize}mm`,height:`${qrSize}mm`,flexShrink:0}} dangerouslySetInnerHTML={{__html:svg}}/><div style={{flex:1,minWidth:0,overflowWrap:"anywhere",maxHeight:"100%",overflow:"hidden",textAlign:"center"}}><b dir="rtl" style={{fontSize:"9pt",lineHeight:1.3,display:"block"}}>{product.name}</b><small dir="ltr" style={{fontSize:"8pt",fontWeight:"bold",display:"block",marginTop:"1mm"}}>{product.sku}</small></div></div></div>}
 
       {!valid && <p role="alert">العرض بين 20 و210 ملم، والارتفاع بين 25 و297 ملم، والنسخ من 1 إلى 100.</p>}
-      <p className="my-3 text-sm">بالطابعة اختَر حجم الورق المطابق، مقياس 100% أو «الحجم الفعلي»، وأوقف رؤوس وتذييلات الصفحة.</p>
+      <details className="label-print-help"><summary>إرشادات الطباعة والمشاركة</summary><p className="my-2 text-xs">اختَر نفس قياس الملصق ومقياس 100%، وأوقف رؤوس وتذييلات الصفحة. إذا المشاركة محجوبة بالآيفون افتح الموقع في Safari أو احفظ الملف وشاركه.</p></details>
       {notice && <p role="status">{notice}</p>}
-      <div className="my-4 grid gap-2 rounded-xl border bg-stone-50 p-3">
-        <b>مشاركة أو حفظ الملصق</b>
+      <div className="label-export-actions my-4 grid gap-2 rounded-xl border bg-stone-50 p-3">
+        
         <button type="button" disabled={!ready} onClick={()=>share()} className="btn-soft">مشاركة صورة الملصق</button>
         <button type="button" disabled={!ready} onClick={()=>share("pdf")} className="btn-soft">مشاركة PDF</button><div className="flex flex-wrap gap-2"><button type="button" disabled={!ready} onClick={()=>ready&&download(ready.pdf)} className="btn-soft">حفظ PDF</button><button type="button" disabled={!ready} onClick={()=>ready&&download(ready.png)} className="btn-soft">حفظ صورة الملصق</button></div>
-        <small>{ready?"مشاركة عامة لأي برنامج متاح. الصورة تحتوي الباركود والاسم وSKU؛ PDF يحفظ القياس وعدد النسخ. إذا المشاركة محجوبة بالآيفون، افتح الموقع في Safari أو احفظ الصورة وشاركها من الصور.":"جاري تجهيز ملف الملصق بالحجم المحدد..."}</small>
+        {!ready&&<small>جاري تجهيز الملصق…</small>}
       </div>
       <button type="button" disabled={!valid || !svg} onClick={print} className="btn-soft">طباعة كود هذا المنتج فقط</button>
     </div>

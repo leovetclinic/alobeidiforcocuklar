@@ -301,3 +301,15 @@
 .admin-candy .sales-page article .py-4{padding-top:10px;padding-bottom:10px}
 .admin-candy .sales-page article .gap-3{gap:8px}
 }
+
+@media(max-width:767px){
+.admin-candy .mobile-finance-menu{grid-column:1/-1;border-radius:24px;border:1px solid white;background:linear-gradient(140deg,#fff,#e9f6f1);box-shadow:0 7px 17px #87539215;overflow:hidden}
+.admin-candy .mobile-finance-menu summary{display:flex;align-items:center;gap:10px;padding:12px 15px;min-height:84px;cursor:pointer;list-style:none}
+.admin-candy .mobile-finance-menu summary::-webkit-details-marker{display:none}
+.admin-candy .mobile-finance-menu summary>b{flex:1;font-size:14px}
+.admin-candy .mobile-finance-menu summary>span{font-size:22px;transition:transform .2s}
+.admin-candy .mobile-finance-menu[open] summary>span{transform:rotate(180deg)}
+.admin-candy .mobile-finance-menu>div{display:grid;gap:7px;padding:0 10px 10px}
+.admin-candy .mobile-finance-menu>div>a{min-height:49px;padding:6px 12px;border-radius:15px;box-shadow:none;background:#ffffffb0}
+.admin-candy .mobile-finance-menu>div svg{width:35px;height:35px}
+}

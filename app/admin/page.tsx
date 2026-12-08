@@ -684,6 +684,10 @@ function Products({
   toggle,
   remove,
 }: any) {
+  const [visibleCount,setVisibleCount]=useState(40);
+  useEffect(()=>{setVisibleCount(40);},[search,gender,color,age]);
+  const targetId=typeof window!=="undefined"?Number(new URLSearchParams(window.location.search).get("product")):0;
+  const displayCount=Math.max(visibleCount,products.findIndex((p:P)=>p.id===targetId)+1);
   const colors = [
       ...new Set(
         all
@@ -726,13 +730,13 @@ function Products({
             </tr>
           </thead>
           <tbody>
-            {products.map((p: P, i: number) => (
+            {products.slice(0,displayCount).map((p: P, i: number) => (
               <tr id={`product-${p.id}`} key={p.id} className="border-t scroll-mt-6">
                 <td data-label="التسلسل">{i + 1}</td>
                 <td data-label="الصور">
                   <div className="flex max-w-56 gap-1 overflow-x-auto">
-                    {Array.from(new Map(p.variants.flatMap((v) => v.images).map((image) => [image.url || image.imageUrl, image])).values()).map((image) => (
-                      <img key={image.url || image.imageUrl} src={image.url || image.imageUrl} alt={p.name} className="size-14 shrink-0 rounded-xl object-cover" />
+                    {Array.from(new Map(p.variants.flatMap((v) => v.images).map((image) => [image.url || image.imageUrl, image])).values()).slice(0,3).map((image) => (
+                      <img key={image.url || image.imageUrl} src={image.url || image.imageUrl} alt={p.name} loading="lazy" decoding="async" className="size-14 shrink-0 rounded-xl object-cover" />
                     ))}
                   </div>
                 </td>
@@ -761,12 +765,15 @@ function Products({
             ))}
           </tbody>
         </table>
-      </div>
+      </div>{products.length>displayCount&&<button type="button" className="btn-soft mx-auto mt-4" onClick={()=>setVisibleCount(displayCount+40)}>عرض المزيد ({products.length-displayCount})</button>}
     </>
   );
 }
 function Inventory({ products, search, setSearch, stock }: any) {
   const [draft, setDraft] = useState<Record<number, number>>({});
+  const [visibleCount,setVisibleCount]=useState(40);
+  useEffect(()=>{setVisibleCount(40);},[search]);
+  const inventoryRows=useMemo(()=>products.flatMap((p:P)=>p.variants.map(v=>({p,v}))),[products]);
   return (
     <>
       <h2 className="text-3xl font-black">المخزن</h2>
@@ -780,8 +787,7 @@ function Inventory({ products, search, setSearch, stock }: any) {
         />
       </div>
       <div className="mt-5 space-y-3">
-        {products.flatMap((p: P) =>
-          p.variants.map((v) => (
+        {inventoryRows.slice(0,visibleCount).map(({p,v}:{p:P;v:V}) => (
             <div
               key={v.id}
               className="inventory-row grid items-center gap-3 rounded-2xl bg-white p-4 md:grid-cols-[1fr_1fr_130px_160px]"
@@ -822,9 +828,8 @@ function Inventory({ products, search, setSearch, stock }: any) {
                 </button>
               </div>
             </div>
-          )),
-        )}
-      </div>
+          ))}
+      </div>{inventoryRows.length>visibleCount&&<button type="button" className="btn-soft mx-auto mt-4" onClick={()=>setVisibleCount(visibleCount+40)}>عرض المزيد ({inventoryRows.length-visibleCount})</button>}
     </>
   );
 }

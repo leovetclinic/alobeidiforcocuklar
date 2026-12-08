@@ -73,6 +73,7 @@ const sizeOptions = ["0-3 شهر","3-6 شهر","6-9 شهر","9-12 شهر","12-18
 const themeDefaults={themeBackground:"#fff9fb",themeText:"#55434c",themePrimary:"#d58fa7",themeSecondary:"#b56d86",themeSoft:"#f8dce6",themeAccent:"#dff0f8",themeBorder:"#eadfd2",themeFooter:"#55434c"};
 export default function Admin() {
   const [scannerOpen,setScannerOpen]=useState(false);
+  const [codesOpen,setCodesOpen]=useState(false);
   const [auth, setAuth] = useState<boolean | null>(null),
     [tab, setTab] = useState("dashboard"),
     [products, setProducts] = useState<P[]>([]),
@@ -406,6 +407,7 @@ export default function Admin() {
           ))}
         </nav><details className="mt-3"><summary className="cursor-pointer rounded-xl bg-white/15 p-3 font-bold">📊 الإحصائيات والملخص المالي</summary><div className="mt-2 grid gap-2 pr-3"><a className="rounded-xl bg-white/10 p-3" href="/admin/daily">🧾 الفاتورة اليومية</a><a className="rounded-xl bg-white/10 p-3" href="/admin/expenses">💸 المصاريف</a><a className="rounded-xl bg-white/10 p-3" href="/admin/statistics">📈 الإيرادات والإحصائيات</a></div></details>
       </aside>
+      {codesOpen&&<div role="dialog" aria-modal="true" aria-label="أكواد المنتجات" className="fixed inset-0 z-[200] overflow-auto bg-[#fff9fb]"><div className="sticky top-0 z-[210] flex justify-between border-b bg-white p-3"><b>أكواد المنتجات</b><button type="button" onClick={()=>setCodesOpen(false)} className="btn-soft">إغلاق والرجوع</button></div><POS labelsOnly embedded/></div>}
       {scannerOpen&&<div role="dialog" aria-modal="true" aria-label="مسح الباركود وقائمة البيع" className="fixed inset-0 z-[200] overflow-auto bg-[#fff9fb]"><div className="sticky top-0 z-[210] flex justify-between border-b bg-white p-3"><b>مسح الباركود وقائمة البيع</b><button type="button" onClick={()=>{setScannerOpen(false);load();}} className="btn-soft">إغلاق والرجوع</button></div><POS initialScan embedded/></div>}
       <main className="min-w-0 p-4 md:p-8"><div className="modern-only mb-5 flex flex-wrap items-center justify-between gap-3"><label className="flex w-full max-w-md items-center gap-3 rounded-full border border-white bg-white/80 px-5 py-3 shadow-sm"><Search size={20}/><input className="min-w-0 flex-1 bg-transparent outline-none" placeholder="بحث عن منتج…" value={search} onChange={e=>{setSearch(e.target.value);if(e.target.value)setTab('products');}}/></label><span className="rounded-full bg-white px-4 py-2 text-sm shadow-sm">🧸 العبيدي · مدير المتجر</span></div>
         {notice && (
@@ -419,7 +421,7 @@ export default function Admin() {
         {tab === "dashboard" && (
           <>
             <section className="candy-hero relative overflow-hidden rounded-3xl bg-gradient-to-l from-[#55434c] via-[#81576b] to-[#b56d86] p-7 text-white shadow-lg md:p-10">
-              <button type="button" onClick={()=>setScannerOpen(true)} aria-label="مسح باركود للبيع" className="hero-scan relative z-10 mb-5 flex flex-col items-center gap-2 rounded-2xl border border-white/30 bg-white/15 p-4 text-white shadow-lg transition hover:bg-white/25 md:absolute md:left-8 md:top-8"><ScanBarcode size={42}/><span className="text-sm font-bold">مسح باركود</span></button><span className="absolute -left-8 -top-12 size-52 rounded-full border-[25px] border-white/10" aria-hidden="true"/>
+              <button type="button" onClick={()=>setScannerOpen(true)} aria-label="مسح باركود للبيع" className="hero-scan relative z-10 mb-5 flex flex-col items-center gap-2 rounded-2xl border border-white/30 bg-white/15 p-4 text-white shadow-lg transition hover:bg-white/25 md:absolute md:left-8 md:top-8"><ScanBarcode size={42}/><span className="text-sm font-bold">مسح باركود</span></button><button type="button" onClick={()=>setCodesOpen(true)} className="hero-codes hero-scan relative z-10 mb-5 flex flex-col items-center gap-2 rounded-2xl border border-white/30 bg-white/15 p-4 text-white shadow-lg"><ShopIllustration kind="scan" size={42}/><span className="text-sm font-bold">أكواد المنتجات</span></button><span className="absolute -left-8 -top-12 size-52 rounded-full border-[25px] border-white/10" aria-hidden="true"/>
               <div className="hero-copy"><p className="relative mb-3 text-sm font-bold text-pink-100">العبيدي لأناقة طفلك</p>
               <h2 className="relative text-3xl font-black md:pl-40">أهلاً بيك، يوم جديد ومبيعات جديدة ✨</h2>
               <p className="relative mt-3 text-white/80">منتجاتك، مخزونك وطلباتك… كلها بمكان واحد.</p>

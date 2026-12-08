@@ -138,8 +138,8 @@ export default function EditProduct({
       </main>
     );
   return (
-    <main dir="rtl" className="min-h-screen bg-[#fff9fb] p-4 md:p-8">
-      <form onSubmit={save} className="mx-auto max-w-6xl">
+    <main dir="rtl" className="admin-main product-edit-page min-h-screen bg-[#fff9fb] p-4 md:p-8">
+      <form onSubmit={save} className="product-edit-form mx-auto max-w-6xl">
         <a href={`/admin?tab=products&product=${new URLSearchParams(typeof window !== "undefined" ? window.location.search : "").get("returnProduct") || id}`} className="inline-flex gap-2">
           <ArrowRight /> رجوع للمنتجات
         </a>
@@ -150,7 +150,7 @@ export default function EditProduct({
           </button>
         </div>
         {notice && <p className="my-4 rounded-xl bg-[#dff0f8] p-3">{notice}</p>}
-        <section className="mt-6 grid gap-4 rounded-3xl bg-white p-5 md:grid-cols-2">
+        <section className="edit-primary-fields mt-6 grid gap-4 rounded-3xl bg-white p-5 md:grid-cols-2">
           <Field
             label="اسم المنتج"
             value={p.name}
@@ -342,7 +342,7 @@ export default function EditProduct({
               <div className="mt-3 flex flex-wrap gap-2">
                 {v.images.map((x, j) => (
                   <div key={j} className="relative">
-                    <img src={x.url || x.imageUrl} className="size-24 rounded-xl object-cover" />
+                    <img src={x.url || x.imageUrl} loading="lazy" decoding="async" className="size-24 rounded-xl object-cover" />
                     <button type="button" onClick={() => editV(i, "images", v.images.filter((_, n) => n !== j))} className="absolute -left-1 -top-1 rounded-full bg-red-600 px-2 text-white">×</button>
                   </div>
                 ))}

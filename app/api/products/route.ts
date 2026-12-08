@@ -6,9 +6,16 @@ import { requireAdmin } from "@/lib/auth";
 export async function GET(req: Request) {
   const admin = new URL(req.url).searchParams.get("admin") === "1" && !!(await requireAdmin());
   const db = getDb();
-  const ps = admin ? await db.select().from(products).orderBy(desc(products.createdAt)) : await db.select().from(products).where(eq(products.active, true)).orderBy(desc(products.createdAt));
-  const vs = await db.select().from(variants), imgs = await db.select().from(variantImages);
-  return Response.json({ products: ps.map((p) => ({ ...p, variants: vs.filter((v) => v.productId === p.id).map((v) => ({ ...v, images: imgs.filter((i) => i.variantId === v.id) })) })) });
+  const [ps,vs,imgs] = await Promise.all([
+    admin ? db.select().from(products).orderBy(desc(products.createdAt)) : db.select().from(products).where(eq(products.active,true)).orderBy(desc(products.createdAt)),
+    db.select().from(variants),db.select().from(variantImages)
+  ]);
+  const imagesByVariant=new Map<number,typeof imgs>();
+  for(const image of imgs){const list=imagesByVariant.get(image.variantId)||[];list.push(image);imagesByVariant.set(image.variantId,list);}
+  const variantsByProduct=new Map<number,Array<(typeof vs)[number]&{images:typeof imgs}>>();
+  for(const variant of vs){const list=variantsByProduct.get(variant.productId)||[];list.push({...variant,images:imagesByVariant.get(variant.id)||[]});variantsByProduct.set(variant.productId,list);}
+  return Response.json({products:ps.map(p=>({...p,variants:variantsByProduct.get(p.id)||[]}))});
+
 }
 
 export async function POST(req: Request) {

@@ -72,6 +72,7 @@ const blank = (): V => ({
 const sizeOptions = ["0-3 شهر","3-6 شهر","6-9 شهر","9-12 شهر","12-18 شهر","18-24 شهر","24-36 شهر"];
 const themeDefaults={themeBackground:"#fff9fb",themeText:"#55434c",themePrimary:"#d58fa7",themeSecondary:"#b56d86",themeSoft:"#f8dce6",themeAccent:"#dff0f8",themeBorder:"#eadfd2",themeFooter:"#55434c"};
 export default function Admin() {
+  const [alertsOpen,setAlertsOpen]=useState(false);
   const [scannerOpen,setScannerOpen]=useState(false);
   const [codesOpen,setCodesOpen]=useState(false);
   const [mobileMenu,setMobileMenu]=useState(false);
@@ -317,47 +318,7 @@ export default function Admin() {
           <h1 className="flex items-center gap-2 text-xl font-black">
             <Baby /> إدارة العبيدي
           </h1>
-          <details className="relative z-50">
-            <summary className="relative cursor-pointer list-none rounded-full bg-white/10 p-2">
-              <Bell />
-              {alerts > 0 && (
-                <b className="absolute -left-2 -top-2 grid size-6 place-items-center rounded-full bg-red-500 text-xs">
-                  {alerts}
-                </b>
-              )}
-            </summary>
-            <div className="fixed inset-x-3 top-20 z-[100] max-h-[70vh] overflow-y-auto rounded-2xl bg-white p-4 text-[#55434c] shadow-2xl md:right-[280px] md:left-auto md:w-96">
-              <div className="sticky top-0 -mx-1 mb-2 flex items-center justify-between bg-white p-1">
-                <b>التنبيهات</b>
-                <small>{alerts} تنبيه</small>
-              </div>
-              {pending.map((o) => (
-                <a
-                  key={o.id}
-                  href={`/admin/sales#order-${o.id}`}
-                  className="mt-2 block rounded-xl bg-[#fff4f7] p-3"
-                >
-                  طلب جديد من {o.customerName} بانتظار الموافقة
-                </a>
-              ))}
-              {shipping.map((o) => (
-                <a key={`shipping-${o.id}`} href={`/admin/sales#order-${o.id}`} className="mt-2 block rounded-xl bg-[#dff0f8] p-3">
-                  🚚 الطلب {o.orderNumber} لدى شركة الشحن — افتحه وأكد إذا وصل
-                </a>
-              ))}
-              {lowItems.map(({ p, v }) => (
-                <button
-                  key={v.id}
-                  onClick={() => setTab("inventory")}
-                  className="mt-2 block w-full rounded-xl bg-amber-50 p-3 text-right"
-                >
-                  {p.name} – {v.colorName || "بدون لون"}:{" "}
-                  {v.stock === 0 ? "نفذت الكمية" : `بقي ${v.stock} فقط`}
-                </button>
-              ))}
-              {alerts === 0 && <p className="mt-3">ماكو تنبيهات حالياً 🤍</p>}
-            </div>
-          </details>
+          <button type="button" aria-label="فتح التنبيهات والنواقص" onClick={()=>setAlertsOpen(true)} className="relative rounded-full bg-white/10 p-2"><Bell/>{alerts>0&&<b className="absolute -left-2 -top-2 grid size-6 place-items-center rounded-full bg-red-500 text-xs text-white">{alerts}</b>}</button>
         </div>
         <div className="mt-5 grid gap-2">
           <a
@@ -408,9 +369,20 @@ export default function Admin() {
           ))}
         </nav><details className="mt-3"><summary className="cursor-pointer rounded-xl bg-white/15 p-3 font-bold">📊 الإحصائيات والملخص المالي</summary><div className="mt-2 grid gap-2 pr-3"><a className="rounded-xl bg-white/10 p-3" href="/admin/daily">🧾 الفاتورة اليومية</a><a className="rounded-xl bg-white/10 p-3" href="/admin/expenses">💸 المصاريف</a><a className="rounded-xl bg-white/10 p-3" href="/admin/statistics">📈 الإيرادات والإحصائيات</a></div></details>
       </aside>
+      {alertsOpen&&<div className="fixed inset-0 z-[300] flex items-start justify-center overflow-y-auto bg-[#43203e]/30 p-3 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="التنبيهات والنواقص" onClick={e=>{if(e.target===e.currentTarget)setAlertsOpen(false);}} onKeyDown={e=>{if(e.key==="Escape")setAlertsOpen(false);}}>
+<section dir="rtl" className="my-3 w-full max-w-lg overflow-hidden rounded-3xl border border-white bg-[#fff9fc] text-[#55275e] shadow-2xl">
+<header className="flex items-center justify-between gap-3 bg-gradient-to-l from-pink-100 to-purple-50 p-4"><div><h2 className="flex items-center gap-2 text-lg font-black"><Bell size={21}/> التنبيهات والنواقص</h2><p className="mt-1 text-xs">{lowItems.length} نقص بالمخزن · {pending.length+shipping.length} تنبيه طلبات</p></div><button autoFocus type="button" aria-label="إغلاق التنبيهات" onClick={()=>setAlertsOpen(false)} className="grid size-9 place-items-center rounded-full bg-white shadow-sm">×</button></header>
+<div className="max-h-[70dvh] space-y-2 overflow-y-auto p-3">
+{lowItems.length>0&&<h3 className="px-1 text-xs font-bold text-[#926585]">نواقص المخزن</h3>}
+{lowItems.map(({p,v})=>{const photo=(v.images||[]).find(i=>i.imageUrl||i.url)||p.variants.flatMap(x=>x.images||[]).find(i=>i.imageUrl||i.url);return <button type="button" key={v.id} onClick={()=>{setSearch(p.name);setTab("inventory");setAlertsOpen(false);setMobileMenu(false);window.scrollTo({top:0});}} className="flex w-full items-center gap-3 rounded-2xl border border-pink-100 bg-white p-2.5 text-right shadow-sm">{photo?<img src={photo.imageUrl||photo.url} alt={p.name} loading="lazy" decoding="async" className="size-12 shrink-0 rounded-xl bg-pink-50 object-cover"/>:<span className="grid size-12 shrink-0 place-items-center rounded-xl bg-pink-50"><Boxes size={24}/></span>}<span className="min-w-0 flex-1"><b className="block text-sm leading-5">{p.name}</b><small className="mt-1 block text-[11px] text-stone-500">{[v.colorName,v.size,v.age].filter(Boolean).join(" · ")||"بدون قياس أو لون"}</small></span><span className={`min-w-14 shrink-0 rounded-xl p-2 text-center ${v.stock===0?"bg-red-50 text-red-700":"bg-amber-50 text-amber-800"}`}><b className="block text-xl leading-6">{v.stock}</b><small className="text-[10px]">{v.stock===0?"نافد":"قطع متبقية"}</small></span></button>;})}
+{pending.length+shipping.length>0&&<h3 className="px-1 pt-2 text-xs font-bold text-[#926585]">الطلبات</h3>}
+{pending.map(o=><a key={o.id} href={`/admin/sales#order-${o.id}`} className="flex items-center gap-3 rounded-2xl border border-pink-100 bg-white p-3 text-sm"><ShoppingCart size={23} className="shrink-0 text-pink-400"/><span className="flex-1"><b className="block">{o.customerName}</b><small className="text-stone-500">طلب جديد بانتظار الموافقة</small></span><span className="rounded-xl bg-pink-50 px-2 py-1 text-xs">#{o.orderNumber||o.id}</span></a>)}
+{shipping.map(o=><a key={"shipping-"+o.id} href={`/admin/sales#order-${o.id}`} className="flex items-center gap-3 rounded-2xl border border-sky-100 bg-white p-3 text-sm"><Boxes size={23} className="shrink-0 text-sky-400"/><span className="flex-1"><b className="block">الطلب {o.orderNumber}</b><small className="text-stone-500">لدى شركة الشحن · تأكيد الوصول</small></span></a>)}
+{alerts===0&&<p className="py-10 text-center text-sm">المخزون تمام، ماكو تنبيهات حالياً 🤍</p>}
+</div></section></div>}
       {codesOpen&&<div role="dialog" aria-modal="true" aria-label="أكواد المنتجات" className="fixed inset-0 z-[200] overflow-auto bg-[#fff9fb]"><div className="sticky top-0 z-[210] flex justify-between border-b bg-white p-3"><b>أكواد المنتجات</b><button type="button" onClick={()=>setCodesOpen(false)} className="btn-soft">إغلاق والرجوع</button></div><POS labelsOnly embedded/></div>}
       {scannerOpen&&<div role="dialog" aria-modal="true" aria-label="مسح الباركود وقائمة البيع" className="fixed inset-0 z-[200] overflow-auto bg-[#fff9fb]"><div className="sticky top-0 z-[210] flex justify-between border-b bg-white p-3"><b>مسح الباركود وقائمة البيع</b><button type="button" onClick={()=>{setScannerOpen(false);load();}} className="btn-soft">إغلاق والرجوع</button></div><POS initialScan embedded/></div>}
-      <header className="mobile-only mobile-header"><button type="button" aria-label="عرض التنبيهات والقائمة" className="mobile-bell" onClick={()=>setMobileMenu(!mobileMenu)}><Bell size={27}/>{alerts>0&&<b>{alerts}</b>}</button><a href="/" target="_blank" rel="noopener noreferrer" className="mobile-customer-link">واجهة الزبون <ExternalLink size={13}/></a><h1>إدارة العبيدي <Baby size={29}/></h1></header><main className="admin-main min-w-0 p-4 md:p-8"><div className="admin-search modern-only mb-5 flex flex-wrap items-center justify-between gap-3"><label className="flex w-full max-w-md items-center gap-3 rounded-full border border-white bg-white/80 px-5 py-3 shadow-sm"><Search size={20}/><input className="min-w-0 flex-1 bg-transparent outline-none" placeholder="بحث عن منتج…" value={search} onChange={e=>{setSearch(e.target.value);if(e.target.value)setTab('products');}}/></label><span className="rounded-full bg-white px-4 py-2 text-sm shadow-sm">🧸 العبيدي · مدير المتجر</span></div>
+      <header className="mobile-only mobile-header"><button type="button" aria-label="فتح التنبيهات والنواقص" className="mobile-bell" onClick={()=>setAlertsOpen(true)}><Bell size={27}/>{alerts>0&&<b>{alerts}</b>}</button><a href="/" target="_blank" rel="noopener noreferrer" className="mobile-customer-link">واجهة الزبون <ExternalLink size={13}/></a><h1>إدارة العبيدي <Baby size={29}/></h1></header><main className="admin-main min-w-0 p-4 md:p-8"><div className="admin-search modern-only mb-5 flex flex-wrap items-center justify-between gap-3"><label className="flex w-full max-w-md items-center gap-3 rounded-full border border-white bg-white/80 px-5 py-3 shadow-sm"><Search size={20}/><input className="min-w-0 flex-1 bg-transparent outline-none" placeholder="بحث عن منتج…" value={search} onChange={e=>{setSearch(e.target.value);if(e.target.value)setTab('products');}}/></label><span className="rounded-full bg-white px-4 py-2 text-sm shadow-sm">🧸 العبيدي · مدير المتجر</span></div>
         {notice && (
           <div className="mb-5 rounded-xl bg-[#dff0f8] p-3">
             {notice}

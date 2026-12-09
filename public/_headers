@@ -1,0 +1,7 @@
+/pos-sw.js
+  Cache-Control: no-cache
+  Service-Worker-Allowed: /
+/pos-offline-store.js
+  Cache-Control: no-cache
+/offline-assets.json
+  Cache-Control: no-cache

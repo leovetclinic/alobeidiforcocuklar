@@ -32,9 +32,9 @@ export function acknowledge(id){return transaction(['sales','state'],'readwrite'
   const sales=t.objectStore('sales'),r=sales.get(id);r.onsuccess=()=>{if(!r.result)return;const sale=r.result,store=t.objectStore('state'),c=store.get('catalog');c.onsuccess=()=>{if(c.result)store.put({...c.result,products:reserve(c.result.products,[sale])},'catalog');sales.delete(id);};};
 });}
 export async function request(url,options={}){const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),12000);try{return await fetch(url,{...options,cache:'no-store',signal:abort.signal});}finally{clearTimeout(timer);}}
-let running;
+let running,rerunRequested=false;
 export function sync({refresh=false}={}){
-  if(running)return running;
+  if(running){rerunRequested=true;return running;}
   const work=async()=>{
     if(!refresh&&!(await pending()).length)return {pending:0};
     try{const auth=await request('/api/auth/me').then(r=>r.json());if(!auth.authenticated)return {pending:(await pending()).length,authRequired:true};}catch{return {pending:(await pending()).length,offline:true};}
@@ -57,5 +57,5 @@ export function sync({refresh=false}={}){
     }
     return {pending:rest.length,authRequired};
   };
-  running=(globalThis.navigator?.locks?globalThis.navigator.locks.request('alobeidi-pos-sync',work):work()).finally(()=>{running=null;});return running;
+  running=(globalThis.navigator?.locks?globalThis.navigator.locks.request('alobeidi-pos-sync',work):work()).finally(()=>{running=null;if(rerunRequested){rerunRequested=false;queueMicrotask(()=>{void sync();});}});return running;
 }

@@ -24,7 +24,7 @@ export async function catalog(){const [snapshot,sales]=await Promise.all([state(
 export function enqueue(sale){
   return transaction(['sales','state'],'readwrite',(t,done)=>{
     const store=t.objectStore('sales'),r=store.get(sale.id);
-    r.onsuccess=()=>{if(!r.result)store.add({...sale,status:'pending',error:''});t.objectStore('state').delete('draft');done(sale.id);};
+    r.onsuccess=()=>{if(!r.result)store.add({...sale,status:'pending',error:''});if(sale.source!=='camera')t.objectStore('state').delete('draft');done(sale.id);};
   });
 }
 export function mark(id,error){return transaction(['sales'],'readwrite',t=>{const s=t.objectStore('sales'),r=s.get(id);r.onsuccess=()=>{if(r.result)s.put({...r.result,status:'review',error});};});}
@@ -33,9 +33,10 @@ export function acknowledge(id){return transaction(['sales','state'],'readwrite'
 });}
 export async function request(url,options={}){const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),12000);try{return await fetch(url,{...options,cache:'no-store',signal:abort.signal});}finally{clearTimeout(timer);}}
 let running;
-export function sync(){
+export function sync({refresh=false}={}){
   if(running)return running;
   const work=async()=>{
+    if(!refresh&&!(await pending()).length)return {pending:0};
     try{const auth=await request('/api/auth/me').then(r=>r.json());if(!auth.authenticated)return {pending:(await pending()).length,authRequired:true};}catch{return {pending:(await pending()).length,offline:true};}
     let authRequired=false;
     for(const sale of await pending()){
@@ -51,7 +52,7 @@ export function sync(){
     // Do not replace a snapshot while an unacknowledged request might already
     // have reached the server; its reservation must not be deducted twice.
     const rest=await pending();
-    if(!authRequired&&!rest.some(s=>s.status==='pending')){
+    if(refresh&&!authRequired&&!rest.some(s=>s.status==='pending')){
       try{const r=await request('/api/products?admin=1');if(r.ok){const x=await r.json();await putState('catalog',{products:(x.products||[]).filter(p=>p.active),savedAt:Date.now()});}}catch{}
     }
     return {pending:rest.length,authRequired};

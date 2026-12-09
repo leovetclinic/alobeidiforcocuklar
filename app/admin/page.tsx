@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import {
   ScanBarcode,
   Archive,
@@ -24,7 +24,7 @@ import {
 import {AppearanceSettings} from "@/components/admin-appearance";
 import {AdminOverview} from "@/components/admin-overview";
 import {ShopIllustration} from "@/components/shop-illustration";
-import POS from "@/app/admin/pos/page";
+const POS = lazy(()=>import("@/app/admin/pos/page"));
 import { compressProductImage } from "@/lib/compress-image";
 type Img = {
   key?: string;
@@ -380,8 +380,8 @@ export default function Admin() {
 {shipping.map(o=><a key={"shipping-"+o.id} href={`/admin/sales#order-${o.id}`} className="flex items-center gap-3 rounded-2xl border border-sky-100 bg-white p-3 text-sm"><Boxes size={23} className="shrink-0 text-sky-400"/><span className="flex-1"><b className="block">الطلب {o.orderNumber}</b><small className="text-stone-500">لدى شركة الشحن · تأكيد الوصول</small></span></a>)}
 {alerts===0&&<p className="py-10 text-center text-sm">المخزون تمام، ماكو تنبيهات حالياً 🤍</p>}
 </div></section></div>}
-      {codesOpen&&<div role="dialog" aria-modal="true" aria-label="أكواد المنتجات" className="fixed inset-0 z-[200] overflow-auto bg-[#fff9fb]"><div className="sticky top-0 z-[210] flex justify-between border-b bg-white p-3"><b>أكواد المنتجات</b><button type="button" onClick={()=>setCodesOpen(false)} className="btn-soft">إغلاق والرجوع</button></div><POS labelsOnly embedded/></div>}
-      {scannerOpen&&<div role="dialog" aria-modal="true" aria-label="مسح الباركود وقائمة البيع" className="fixed inset-0 z-[200] overflow-auto bg-[#fff9fb]"><div className="sticky top-0 z-[210] flex justify-between border-b bg-white p-3"><b>مسح الباركود وقائمة البيع</b><button type="button" onClick={()=>{setScannerOpen(false);load();}} className="btn-soft">إغلاق والرجوع</button></div><POS initialScan embedded/></div>}
+      {codesOpen&&<div role="dialog" aria-modal="true" aria-label="أكواد المنتجات" className="fixed inset-0 z-[200] overflow-auto bg-[#fff9fb]"><div className="sticky top-0 z-[210] flex justify-between border-b bg-white p-3"><b>أكواد المنتجات</b><button type="button" onClick={()=>setCodesOpen(false)} className="btn-soft">إغلاق والرجوع</button></div><Suspense fallback={<p className="p-4 text-sm">جاري فتح الأكواد…</p>}><POS labelsOnly embedded/></Suspense></div>}
+      {scannerOpen&&<div role="dialog" aria-modal="true" aria-label="مسح الباركود وقائمة البيع" className="fixed inset-0 z-[200] overflow-auto bg-[#fff9fb]"><div className="sticky top-0 z-[210] flex justify-between border-b bg-white p-3"><b>مسح الباركود وقائمة البيع</b><button type="button" onClick={()=>{setScannerOpen(false);load();}} className="btn-soft">إغلاق والرجوع</button></div><Suspense fallback={<p className="p-4 text-sm">جاري فتح الكاميرا…</p>}><POS initialScan embedded/></Suspense></div>}
       <header className="mobile-only mobile-header"><button type="button" aria-label="فتح التنبيهات والنواقص" className="mobile-bell" onClick={()=>setAlertsOpen(true)}><Bell size={27}/>{alerts>0&&<b>{alerts}</b>}</button><a href="/" target="_blank" rel="noopener noreferrer" className="mobile-customer-link">واجهة الزبون <ExternalLink size={13}/></a><h1>إدارة العبيدي <Baby size={29}/></h1></header><main className="admin-main min-w-0 p-4 md:p-8"><div className="admin-search modern-only mb-5 flex flex-wrap items-center justify-between gap-3"><label className="flex w-full max-w-md items-center gap-3 rounded-full border border-white bg-white/80 px-5 py-3 shadow-sm"><Search size={20}/><input className="min-w-0 flex-1 bg-transparent outline-none" placeholder="بحث عن منتج…" value={search} onChange={e=>{setSearch(e.target.value);if(e.target.value)setTab('products');}}/></label><span className="rounded-full bg-white px-4 py-2 text-sm shadow-sm">🧸 العبيدي · مدير المتجر</span></div>
         {notice && (
           <div className="mb-5 rounded-xl bg-[#dff0f8] p-3">

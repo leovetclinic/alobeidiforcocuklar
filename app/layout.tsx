@@ -8,8 +8,6 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   title: "العبيدي لأناقة طفلك | ملابس ومستلزمات الأطفال",
   description: "متجر العبيدي لأناقة طفلك في بغداد – الكاظمية، لملابس ومستلزمات الأطفال وحديثي الولادة.",
-  manifest: "/manifest.webmanifest",
-  appleWebApp: {capable:true,title:"إدارة العبيدي",statusBarStyle:"default"},
   applicationName: "العبيدي لأناقة طفلك",
   icons: {
     icon: [{ url: "/favicon.jpg", type: "image/jpeg" }],

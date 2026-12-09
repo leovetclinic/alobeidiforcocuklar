@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {putState,state,pending,catalog,enqueue,sync} from '../public/pos-offline-store.js';
 
 test('durable offline invoices: drafts, reservations, lost responses, retry, conflicts and auth',async()=>{
+ let idleCalls=0;globalThis.fetch=async()=>{idleCalls++;throw Error('no request expected');};await sync();assert.equal(idleCalls,0,'an empty queue must not fetch auth or the catalogue');
  const products=[{id:1,active:true,name:'منتج',price:5000,variants:[{id:10,stock:5}]}];
  await putState('catalog',{products,savedAt:1});await putState('draft',{lines:[{variantId:10,quantity:2}]});
  const sale={id:'offline-sale-001',occurredAt:1700000000000,items:[{variantId:10,quantity:2,unitPrice:5000,unitCost:2000}]};
@@ -34,4 +35,5 @@ test('durable offline invoices: drafts, reservations, lost responses, retry, con
  await sync();assert.equal((await pending())[0].status,'review');assert.equal(stock,3);
  authed=false;const before=posts;await sync();assert.equal(posts,before);assert.equal((await pending()).length,1);
  assert.equal((await catalog()).products[0].variants[0].stock,0);
+ await putState('draft',{lines:[{variantId:10,quantity:1}]});await enqueue({...sale,id:'camera-sale-003',source:'camera'});assert.ok(await state('draft'),'camera scans must not erase a manually prepared invoice');
 });

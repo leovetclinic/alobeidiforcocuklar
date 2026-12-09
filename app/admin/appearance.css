@@ -313,3 +313,20 @@
 .admin-candy .mobile-finance-menu>div>a{min-height:49px;padding:6px 12px;border-radius:15px;box-shadow:none;background:#ffffffb0}
 .admin-candy .mobile-finance-menu>div svg{width:35px;height:35px}
 }
+
+html[data-pos-offline="true"] .admin-sidebar,
+html[data-pos-offline="true"] .mobile-header,
+html[data-pos-offline="true"] .admin-search,
+html[data-pos-offline="true"] .dashboard-stats,
+html[data-pos-offline="true"] .mobile-shortcuts,
+html[data-pos-offline="true"] .desktop-shortcuts,
+html[data-pos-offline="true"] .shortcuts-title,
+html[data-pos-offline="true"] .mobile-bottom-nav,
+html[data-pos-offline="true"] .hero-copy,
+html[data-pos-offline="true"] .hero-codes,
+html[data-pos-offline="true"] .offline-summary,
+html[data-pos-offline="true"] .offline-lock,
+html[data-pos-offline="true"] .camera-pos a{filter:grayscale(1);opacity:.5;pointer-events:none;user-select:none}
+html[data-pos-offline="true"] .hero-scan:not(.hero-codes){filter:none!important;opacity:1!important;background:linear-gradient(135deg,#ffe0ef,#f0c9ef)!important;box-shadow:0 4px 18px #c864a53b!important}
+html[data-pos-offline="true"] .hero-scan:not(.hero-codes)::after{content:'متاح بدون نت';font-size:9px;font-weight:bold;color:#9d3e79}
+html[data-pos-offline="true"] .candy-hero{background:#e5e5e5!important}

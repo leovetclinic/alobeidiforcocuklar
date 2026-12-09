@@ -22,7 +22,8 @@ import {
   Save,
 } from "lucide-react";
 import {AppearanceSettings} from "@/components/admin-appearance";
-import {AdminOverview} from "@/components/admin-overview";
+const AdminOverview=lazy(()=>import("@/components/admin-overview").then(m=>({default:m.AdminOverview})));
+import {offlineStore} from "@/lib/offline-pos";
 import {ShopIllustration} from "@/components/shop-illustration";
 const POS = lazy(()=>import("@/app/admin/pos/page"));
 import { compressProductImage } from "@/lib/compress-image";
@@ -72,6 +73,7 @@ const blank = (): V => ({
 const sizeOptions = ["0-3 شهر","3-6 شهر","6-9 شهر","9-12 شهر","12-18 شهر","18-24 شهر","24-36 شهر"];
 const themeDefaults={themeBackground:"#fff9fb",themeText:"#55434c",themePrimary:"#d58fa7",themeSecondary:"#b56d86",themeSoft:"#f8dce6",themeAccent:"#dff0f8",themeBorder:"#eadfd2",themeFooter:"#55434c"};
 export default function Admin() {
+  const [offline,setOffline]=useState(false);
   const [alertsOpen,setAlertsOpen]=useState(false);
   const [scannerOpen,setScannerOpen]=useState(false);
   const [codesOpen,setCodesOpen]=useState(false);
@@ -89,20 +91,23 @@ export default function Admin() {
     [gender, setGender] = useState(""),
     [color, setColor] = useState(""),
     [age, setAge] = useState("");
+  async function restoreOffline(){const store=await offlineStore(),saved=await store.catalog();if(saved){setProducts(saved.products);setSettings(await store.state('dashboard-settings')||{});setAuth(true);setTab('dashboard');setOffline(true);document.documentElement.dataset.posOffline='true';}else{setNotice('افتح الإدارة مرة بالإنترنت حتى تنحفظ واجهة الكاميرا');setAuth(false);}}
+  useEffect(()=>{const update=()=>{setOffline(!navigator.onLine);if(!navigator.onLine)setTab('dashboard');};update();window.addEventListener('offline',update);window.addEventListener('online',update);return()=>{window.removeEventListener('offline',update);window.removeEventListener('online',update);};},[]);
   useEffect(() => {
+    if(!navigator.onLine){void restoreOffline();return;}
     const requestedTab = new URLSearchParams(window.location.search).get("tab");
     if (["dashboard", "add", "products", "inventory", "settings"].includes(requestedTab || "")) {
       setTab(requestedTab!);
     }
     fetch("/api/settings")
       .then((r) => r.json())
-      .then(setSettings);
+      .then(setSettings).catch(()=>{});
     fetch("/api/auth/me")
       .then((r) => r.json())
       .then((x) => {
         setAuth(x.authenticated);
-        if (x.authenticated) load();
-      });
+        if (x.authenticated) load().catch(()=>restoreOffline());
+      }).catch(()=>restoreOffline());
   }, []);
   async function load() {
     const [p, c, s, o] = await Promise.all([
@@ -115,6 +120,7 @@ export default function Admin() {
     setCategories(c.categories || []);
     setSettings(s);
     setOrders(o.orders || []);
+    void offlineStore().then(async store=>{if(!(await store.pending()).some((x:any)=>x.status==='pending'))await store.putState('catalog',{products:p.products||[],savedAt:Date.now()});await store.putState('dashboard-settings',s);window.dispatchEvent(new Event('camera-offline-ready'));}).catch(()=>{});
   }
   async function login(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -411,7 +417,7 @@ export default function Admin() {
               <a href="/admin/pos" className="rounded-3xl border border-pink-100 bg-gradient-to-br from-pink-50 to-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-md"><ShopIllustration kind="scan" size={70}/><b className="mb-2 mt-4 block text-lg">بيع المحل والأكواد</b><p className="text-sm text-stone-500">افتح صفحة البيع واستخدم زر المسح بالكاميرا الموجود داخلها.</p></a>
               <button onClick={()=>setTab("inventory")} className="rounded-3xl border border-sky-100 bg-gradient-to-br from-sky-50 to-white p-6 text-right shadow-sm transition hover:-translate-y-1 hover:shadow-md"><ShopIllustration kind="box" size={70}/><b className="mb-2 mt-4 block text-lg">راجع المخزن</b><p className="text-sm text-stone-500">صور المنتجات والكميات المتوفرة وتحديث المخزون.</p></button>
               <a href="/admin/sales" className="rounded-3xl border border-amber-100 bg-gradient-to-br from-amber-50 to-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-md"><ShopIllustration kind="clipboard" size={70}/><b className="mb-2 mt-4 block text-lg">طلبات ومبيعات</b><p className="text-sm text-stone-500">تابع الطلبات والشحن والمبيعات من مكان واحد.</p></a>
-            </div><AdminOverview orders={orders}/>
+            </div>{!offline?<Suspense fallback={null}><AdminOverview orders={orders}/></Suspense>:<div className="offline-summary grid grid-cols-2 gap-3 mt-5">{["الملخص المالي","حركة المبيعات","الأكثر مبيعاً","أحدث الطلبات"].map(l=><div key={l} className="overview-card"><b>{l}</b><p className="mt-2 text-xs">متاح عند الاتصال بالإنترنت</p></div>)}</div>}
           </>
         )}
         {tab === "add" && (

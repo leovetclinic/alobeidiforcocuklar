@@ -1,4 +1,5 @@
 "use client";
+import {QuantityStepper} from "@/components/quantity-stepper";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import {
   ScanBarcode,
@@ -355,7 +356,7 @@ export default function Admin() {
             <Tags /> الأقسام
           </a>
         </div>
-        <a href="/admin/pos" className="mt-4 flex gap-2 rounded-xl bg-white/15 p-3"><ShopIllustration kind="scan" size={34}/> بيع المحل وأكواد المنتجات</a>
+        <a href="/admin/discounts" className="mt-4 flex items-center gap-2 rounded-xl bg-white/15 p-3"><Tags size={22}/> الخصم</a><a href="/admin/pos" className="mt-4 flex gap-2 rounded-xl bg-white/15 p-3"><ShopIllustration kind="scan" size={34}/> بيع المحل وأكواد المنتجات</a>
         <nav className="mt-5 space-y-2">
           {[
             ["dashboard", "الرئيسية", LayoutDashboard],
@@ -412,7 +413,7 @@ export default function Admin() {
               <Stat n={lowItems.length} l="تنبيهات المخزون" />
               <Stat n={pending.length} l="طلبات تنتظر الموافقة" />
             </div>
-            <h3 className="shortcuts-title mb-4 mt-8 text-xl font-black">اختصارات إدارة المتجر</h3><div className="mobile-only mobile-shortcuts"><a href="/admin/sales"><ShopIllustration kind="bag" size={64}/><b>المبيعات</b></a><a href="/admin/sales?view=archive"><ShopIllustration kind="box" size={64}/><b>الأرشيف</b></a><a href="/admin/categories"><Tags size={54}/><b>الأقسام</b></a><a href="/admin/pos"><ShopIllustration kind="scan" size={64}/><b>بيع المحل<br/>وأكواد المنتجات</b></a><details className="mobile-finance-menu"><summary><ShopIllustration kind="chart" size={58}/><b>الإيرادات والإحصائيات</b><span aria-hidden="true">⌄</span></summary><div><a href="/admin/daily"><ShopIllustration kind="clipboard" size={38}/><b>الفاتورة اليومية</b></a><a href="/admin/expenses"><ShopIllustration kind="bag" size={38}/><b>المصاريف</b></a><a href="/admin/statistics"><ShopIllustration kind="chart" size={38}/><b>الإيرادات والإحصائيات</b></a></div></details></div>
+            <h3 className="shortcuts-title mb-4 mt-8 text-xl font-black">اختصارات إدارة المتجر</h3><div className="mobile-only mobile-shortcuts"><a href="/admin/sales"><ShopIllustration kind="bag" size={64}/><b>المبيعات</b></a><a href="/admin/sales?view=archive"><ShopIllustration kind="box" size={64}/><b>الأرشيف</b></a><a href="/admin/categories"><Tags size={54}/><b>الأقسام</b></a><a href="/admin/pos"><ShopIllustration kind="scan" size={64}/><b>بيع المحل<br/>وأكواد المنتجات</b></a><a href="/admin/discounts"><Tags size={50}/><b>الخصم</b></a><details className="mobile-finance-menu"><summary><ShopIllustration kind="chart" size={58}/><b>الإيرادات والإحصائيات</b><span aria-hidden="true">⌄</span></summary><div><a href="/admin/daily"><ShopIllustration kind="clipboard" size={38}/><b>الفاتورة اليومية</b></a><a href="/admin/expenses"><ShopIllustration kind="bag" size={38}/><b>المصاريف</b></a><a href="/admin/statistics"><ShopIllustration kind="chart" size={38}/><b>الإيرادات والإحصائيات</b></a></div></details></div>
             <div className="desktop-shortcuts grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <a href="/admin/pos" className="rounded-3xl border border-pink-100 bg-gradient-to-br from-pink-50 to-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-md"><ShopIllustration kind="scan" size={70}/><b className="mb-2 mt-4 block text-lg">بيع المحل والأكواد</b><p className="text-sm text-stone-500">افتح صفحة البيع واستخدم زر المسح بالكاميرا الموجود داخلها.</p></a>
               <button onClick={()=>setTab("inventory")} className="rounded-3xl border border-sky-100 bg-gradient-to-br from-sky-50 to-white p-6 text-right shadow-sm transition hover:-translate-y-1 hover:shadow-md"><ShopIllustration kind="box" size={70}/><b className="mb-2 mt-4 block text-lg">راجع المخزن</b><p className="text-sm text-stone-500">صور المنتجات والكميات المتوفرة وتحديث المخزون.</p></button>
@@ -599,14 +600,7 @@ function ProductForm({
                             />
                             <span className="flex-1 font-bold">{size}</span>
                             {checked && (
-                              <input
-                                type="number"
-                                min="0"
-                                value={(v.sizeStocks || {})[size] ?? 0}
-                                onChange={(e) => setVariants((a: V[]) => a.map((x, n) => n === i ? { ...x, sizeStocks: { ...(x.sizeStocks || {}), [size]: +e.target.value } } : x))}
-                                className="input !mt-0 w-20"
-                                aria-label={`كمية ${size}`}
-                              />
+                              <QuantityStepper value={(v.sizeStocks||{})[size]??0} onChange={value=>setVariants((a:V[])=>a.map((x,n)=>n===i?{...x,sizeStocks:{...(x.sizeStocks||{}),[size]:value}}:x))} label={`كمية ${size}`}/>
                             )}
                           </label>
                         );
@@ -616,14 +610,7 @@ function ProductForm({
                 ) : (
                   <label className="mt-4 block font-bold">
                     العدد المتوفر
-                    <input
-                      type="number"
-                      min="0"
-                      value={v.stock || 0}
-                      onChange={(e) => setVariants((a: V[]) => a.map((x, n) => n === i ? { ...x, stock: +e.target.value } : x))}
-                      className="input"
-                      aria-label="العدد المتوفر لهذا اللون"
-                    />
+                    <QuantityStepper value={v.stock||0} onChange={value=>setVariants((a:V[])=>a.map((x,n)=>n===i?{...x,stock:value}:x))} label="العدد المتوفر لهذا اللون"/>
                   </label>
                 )}
               </div>

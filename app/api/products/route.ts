@@ -1,3 +1,4 @@
+import {getDiscountPricing} from '@/lib/discount-config';
 import { getDb } from "@/db";
 import { products, variants, variantImages } from "@/db/schema";
 import { desc, eq } from "drizzle-orm";
@@ -6,6 +7,7 @@ import { requireAdmin } from "@/lib/auth";
 export async function GET(req: Request) {
   const admin = new URL(req.url).searchParams.get("admin") === "1" && !!(await requireAdmin());
   const db = getDb();
+  const pricing = await getDiscountPricing();
   const [ps,vs,imgs] = await Promise.all([
     admin ? db.select().from(products).orderBy(desc(products.createdAt)) : db.select().from(products).where(eq(products.active,true)).orderBy(desc(products.createdAt)),
     db.select().from(variants),db.select().from(variantImages)
@@ -14,7 +16,7 @@ export async function GET(req: Request) {
   for(const image of imgs){const list=imagesByVariant.get(image.variantId)||[];list.push(image);imagesByVariant.set(image.variantId,list);}
   const variantsByProduct=new Map<number,Array<(typeof vs)[number]&{images:typeof imgs}>>();
   for(const variant of vs){const list=variantsByProduct.get(variant.productId)||[];list.push({...variant,images:imagesByVariant.get(variant.id)||[]});variantsByProduct.set(variant.productId,list);}
-  return Response.json({products:ps.map(p=>({...p,variants:variantsByProduct.get(p.id)||[]}))});
+  return Response.json({products:ps.map(p=>{const price=pricing(p);return {...p,...price,...(!admin?{price:price.salePrice,oldPrice:price.originalPrice,offer:p.offer||price.discountPercent>0}:{}),variants:variantsByProduct.get(p.id)||[]};})});
 
 }
 

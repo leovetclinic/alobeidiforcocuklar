@@ -1,0 +1,5 @@
+"use client";
+export function QuantityStepper({value,onChange,min=0,max=100000,label='عدد القطع'}:{value:number;onChange:(n:number)=>void;min?:number;max?:number;label?:string}){
+ const set=(n:number)=>onChange(Math.max(min,Math.min(max,Number.isFinite(n)?Math.trunc(n):min)));
+ return <span className="quantity-stepper inline-flex shrink-0 items-center gap-1 rounded-xl border bg-white p-1" dir="ltr"><button type="button" aria-label={'تقليل '+label} disabled={value<=min} onClick={e=>{e.preventDefault();set(value-1);}} className="grid size-8 place-items-center rounded-lg bg-pink-50 text-lg font-bold disabled:opacity-30">−</button><input aria-label={label} type="number" min={min} max={max} value={value} onChange={e=>set(+e.target.value)} className="!m-0 !w-12 min-w-0 rounded-md border-0 bg-transparent p-1 text-center text-base"/><button type="button" aria-label={'زيادة '+label} disabled={value>=max} onClick={e=>{e.preventDefault();set(value+1);}} className="grid size-8 place-items-center rounded-lg bg-pink-50 text-lg font-bold disabled:opacity-30">+</button></span>;
+}

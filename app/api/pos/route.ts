@@ -1,3 +1,4 @@
+import {getDiscountPricing} from '@/lib/discount-config';
 import { env } from 'cloudflare:workers';
 import { requireAdmin } from '@/lib/auth';
 export async function GET(req:Request) {
@@ -18,12 +19,12 @@ export async function POST(req:Request) {
  if(existing)return Response.json({ok:true,id:x.id});
  const quantities=new Map<number,number>();
  for(const item of x.items){if(!Number.isSafeInteger(item.variantId)||!Number.isSafeInteger(item.quantity)||item.quantity<1||item.quantity>10000)return Response.json({error:'كمية غير صحيحة'},{status:400});quantities.set(item.variantId,(quantities.get(item.variantId)||0)+item.quantity);}
- const items=[];
+ const items=[];const pricing=await getDiscountPricing();
  for(const [id,quantity] of quantities){
- const row:any=await env.DB.prepare('SELECT v.id,v.stock,v.color_name,v.size,p.name,p.sku,p.price,p.cost FROM variants v JOIN products p ON p.id=v.product_id WHERE v.id=? AND v.active=1 AND p.active=1').bind(id).first();
+ const row:any=await env.DB.prepare('SELECT v.id,v.stock,v.color_name,v.size,p.id AS product_id,p.category_id,p.name,p.sku,p.price,p.cost FROM variants v JOIN products p ON p.id=v.product_id WHERE v.id=? AND v.active=1 AND p.active=1').bind(id).first();
  if(!row||row.stock<quantity)return Response.json({error:'المخزون غير كافٍ، حدّث القائمة وراجع الكميات'},{status:409});
  const original=x.items.find((i:any)=>i.variantId===id);
- const price=original.unitPrice===undefined?row.price:Number(original.unitPrice),cost=original.unitCost===undefined?row.cost:Number(original.unitCost);
+ const price=original.unitPrice===undefined?pricing({id:row.product_id,categoryId:row.category_id,price:row.price}).salePrice:Number(original.unitPrice),cost=original.unitCost===undefined?row.cost:Number(original.unitCost);
  if(!Number.isFinite(price)||price<0||price>100000000||!Number.isFinite(cost)||cost<0||cost>100000000)return Response.json({error:'سعر البيع غير صحيح'},{status:400});
  items.push({...row,price,cost,quantity});
  }

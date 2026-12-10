@@ -1,4 +1,5 @@
 "use client";
+import {QuantityStepper} from "@/components/quantity-stepper";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ImagePlus, Plus, Save, Trash2 } from "lucide-react";
 import { compressProductImage } from "@/lib/compress-image";
@@ -319,7 +320,7 @@ export default function EditProduct({
                               }}
                             />
                             <span className="flex-1 font-bold">{size}</span>
-                            {checked && <input type="number" min="0" value={(v.sizeStocks || {})[size] ?? 0} onChange={(e) => editV(i, "sizeStocks", { ...(v.sizeStocks || {}), [size]: +e.target.value })} className="input !mt-0 w-20" aria-label={`كمية ${size}`} />}
+                            {checked && <QuantityStepper value={(v.sizeStocks||{})[size]??0} onChange={value=>editV(i,"sizeStocks",{...(v.sizeStocks||{}),[size]:value})} label={`كمية ${size}`}/>}
                           </label>
                         );
                       })}
@@ -328,14 +329,7 @@ export default function EditProduct({
                 ) : (
                   <label className="mt-4 block font-bold">
                     العدد المتوفر
-                    <input
-                      type="number"
-                      min="0"
-                      value={v.stock || 0}
-                      onChange={(e) => editV(i, "stock", +e.target.value)}
-                      className="input"
-                      aria-label="العدد المتوفر لهذا اللون"
-                    />
+                    <QuantityStepper value={v.stock||0} onChange={value=>editV(i,"stock",value)} label="العدد المتوفر لهذا اللون"/>
                   </label>
                 )}
               </div>

@@ -1,4 +1,5 @@
 "use client";
+import {QuantityStepper} from "@/components/quantity-stepper";
 import { useEffect, useMemo, useState } from "react";
 import {
   Baby,
@@ -43,6 +44,7 @@ type Product = {
   description: string | null;
   price: number;
   oldPrice: number | null;
+  discountPercent?: number;
   gender: string | null;
   offer: boolean;
   newArrival: boolean;
@@ -122,6 +124,7 @@ function ProductImage({
   );
 }
 export default function Storefront() {
+  const [quantities,setQuantities]=useState<Record<number,number>>({});
   const [products, setProducts] = useState<Product[]>([]),
     [categories, setCategories] = useState<Category[]>([]),
     [banners, setBanners] = useState<Banner[]>([]),
@@ -159,13 +162,14 @@ export default function Storefront() {
       fetch("/api/payment-methods").then((r) => r.json()),
     ]).then(([p, c, b, s, e, pm]) => {
       setProducts(p.products || []);
+      setCart(cart=>cart.map(item=>{const current=(p.products||[]).find((x:Product)=>x.id===item.product.id);return current?{...item,product:current}:item;}));
       setCategories(c.categories || []);
       setBanners(b.banners || []);
       setStore(s);
       setEffects(e.effects || []);
       setEffectsDisabled(!!e.disabled);
       setPayments((pm.methods || []).filter((x:PaymentMethod)=>x.active));
-      setTimeout(() => setLoading(false), 650);
+      setLoading(false);
     });
     const saved = localStorage.getItem("alobeidi_cart");
     if (saved) setCart(JSON.parse(saved));
@@ -223,14 +227,14 @@ export default function Storefront() {
       (v) =>
         v.id === (selected[p.id] ?? p.variants.find((x) => x.stock > 0)?.id),
     ) ?? p.variants[0];
-  function add(p: Product, v: Variant) {
+  function add(p: Product, v: Variant, quantity=1) {
     if (!v || v.stock < 1) return;
     setCart((c) => {
       const i = c.findIndex((x) => x.variant.id === v.id);
       return i < 0
-        ? [...c, { product: p, variant: v, qty: 1 }]
+        ? [...c, { product: p, variant: v, qty: Math.min(v.stock, Math.max(1,quantity)) }]
         : c.map((x, n) =>
-            n === i ? { ...x, qty: Math.min(v.stock, x.qty + 1) } : x,
+            n === i ? { ...x, product:p,variant:v,qty: Math.min(v.stock, x.qty + Math.max(1,quantity)) } : x,
           );
     });
     setRecentlyAdded(v.id);
@@ -511,7 +515,7 @@ export default function Storefront() {
                         name={p.name}
                         className={`aspect-square w-full bg-[#fffaf8] object-contain p-2 transition ${soldOut ? "grayscale opacity-55" : ""}`}
                       />
-                      {soldOut&&<span className="absolute inset-0 grid place-items-center bg-slate-600/35"><i className="absolute h-1.5 w-[145%] -rotate-45 rounded-full bg-slate-700/85"/><b className="relative z-10 rounded-full bg-slate-800/90 px-5 py-2.5 text-base text-white shadow-xl">نفذت الكمية</b></span>}
+                      {!!p.discountPercent&&<span className="absolute right-2 top-2 grid size-12 content-center rounded-full bg-rose-500 text-center text-[10px] font-black leading-tight text-white shadow-md">خصم<b className="text-sm">{p.discountPercent}%</b></span>}{soldOut&&<span className="absolute inset-0 grid place-items-center bg-slate-600/35"><i className="absolute h-1.5 w-[145%] -rotate-45 rounded-full bg-slate-700/85"/><b className="relative z-10 rounded-full bg-slate-800/90 px-5 py-2.5 text-base text-white shadow-xl">نفذت الكمية</b></span>}
                     </button>
                     <div className="p-4">
                       <div>
@@ -533,12 +537,7 @@ export default function Storefront() {
                         {p.name}
                       </button>
                       <div>
-                        <b>{money(p.price)}</b>{" "}
-                        {p.oldPrice && (
-                          <del className="text-sm text-gray-400">
-                            {money(p.oldPrice)}
-                          </del>
-                        )}
+                        <Price product={p}/>
                       </div>
                       <div className="mt-3 flex min-h-8 flex-wrap items-center gap-2" aria-label="ألوان المنتج">
                         {colorChoices.map((x) => {
@@ -557,9 +556,10 @@ export default function Storefront() {
                           );
                         })}
                       </div>
+                      {v&&v.stock>0&&<div className="mt-3 flex justify-center"><QuantityStepper min={1} max={v.stock} value={Math.min(v.stock,quantities[v.id]||1)} onChange={n=>setQuantities(a=>({...a,[v.id]:n}))} label="عدد قطع اللون المختار"/></div>}
                       <button
                         disabled={!v || v.stock < 1}
-                        onClick={() => add(p, v)}
+                        onClick={() => add(p, v,quantities[v.id]||1)}
                         className={`mt-4 w-full rounded-full py-3 font-bold text-white transition-all duration-300 disabled:opacity-40 ${recentlyAdded===v?.id?"scale-105 bg-emerald-600 shadow-lg":"bg-[#d58fa7] active:scale-95"}`}
                       >
                         {soldOut?"نفذت الكمية":recentlyAdded===v?.id?"✓ تمت الإضافة للسلة":"أضف للسلة"}
@@ -581,7 +581,7 @@ export default function Storefront() {
               <button onClick={()=>filterCategory(c.id)} className="inline-flex items-center gap-1 font-bold text-[#b56d86]">عرض الكل <ChevronLeft size={18}/></button>
             </div>
             <div className="mb-4 flex flex-wrap gap-2">{categories.filter((x)=>x.parentId===c.id).map((x)=><button key={x.id} onClick={()=>filterCategory(x.id)} className="rounded-full border bg-white px-4 py-2 text-sm font-bold">{x.name}</button>)}</div>
-            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">{sectionProducts.map((p)=>{const v=choose(p),out=p.variants.every(x=>x.stock<1);return <button key={p.id} onClick={()=>setDetail(p)} className="overflow-hidden rounded-[1.7rem] border bg-white text-right shadow-sm transition hover:-translate-y-1"><span className="relative block overflow-hidden"><ProductImage src={v?.images[0]?.imageUrl} name={p.name} className={`aspect-square w-full bg-[#fffaf8] object-contain p-2 ${out?"grayscale opacity-55":""}`}/>{out&&<span className="absolute inset-0 grid place-items-center bg-slate-600/35"><i className="absolute h-1 w-[140%] -rotate-45 rounded-full bg-slate-700/80"/><b className="relative z-10 rounded-full bg-slate-800/90 px-4 py-2 text-sm text-white shadow-lg">نفذت الكمية</b></span>}</span><span className="block p-4"><b className="block">{p.name}</b><small className="text-[#b56d86]">كود {p.sku}</small><strong className="mt-1 block">{money(p.price)}</strong></span></button>})}</div>
+            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">{sectionProducts.map((p)=>{const v=choose(p),out=p.variants.every(x=>x.stock<1);return <button key={p.id} onClick={()=>setDetail(p)} className="overflow-hidden rounded-[1.7rem] border bg-white text-right shadow-sm transition hover:-translate-y-1"><span className="relative block overflow-hidden"><ProductImage src={v?.images[0]?.imageUrl} name={p.name} className={`aspect-square w-full bg-[#fffaf8] object-contain p-2 ${out?"grayscale opacity-55":""}`}/>{out&&<span className="absolute inset-0 grid place-items-center bg-slate-600/35"><i className="absolute h-1 w-[140%] -rotate-45 rounded-full bg-slate-700/80"/><b className="relative z-10 rounded-full bg-slate-800/90 px-4 py-2 text-sm text-white shadow-lg">نفذت الكمية</b></span>}</span><span className="block p-4"><b className="block">{p.name}</b><small className="text-[#b56d86]">كود {p.sku}</small><strong className="mt-1 block"><Price product={p}/></strong></span></button>})}</div>
           </section>;
         })}
         <section
@@ -754,8 +754,9 @@ function ProductDialog({
   onOpenChange: (v: boolean) => void;
   selected?: Variant;
   onSelect: (v: Variant) => void;
-  onAdd: (p: Product, v: Variant) => void;
+  onAdd: (p: Product, v: Variant, quantity?:number) => void;
 }) {
+  const [quantity,setQuantity]=useState(1);
   const [imageIndex, setImageIndex] = useState(0);
   const [imageTouch, setImageTouch] = useState<number | null>(null);
   const [imageOpen, setImageOpen] = useState(false);
@@ -787,7 +788,7 @@ function ProductDialog({
   const imagePool = (selectedGroup?.variants || product?.variants || []).flatMap((variant) => variant.images || []);
   const images = Array.from(new Map(imagePool.map((image) => [image.imageUrl, image])).values());
 
-  useEffect(() => setImageIndex(0), [selectedColorKey, confirmedSelected?.id]);
+  useEffect(() => {setImageIndex(0);setQuantity(1);}, [selectedColorKey, confirmedSelected?.id]);
   if (!product) return null;
 
   const move = (direction: number) => images.length > 1 && setImageIndex((x) => (x + direction + images.length) % images.length);
@@ -813,7 +814,7 @@ function ProductDialog({
         {imageOpen && <div className="fixed inset-0 z-[120] grid cursor-zoom-out place-items-center bg-black/85 p-3" onClick={() => setImageOpen(false)}><img src={images[imageIndex]?.imageUrl} alt={product.name} className="max-h-[94vh] max-w-[96vw] object-contain" /><button type="button" className="absolute left-4 top-4 grid size-11 place-items-center rounded-full bg-white text-black" aria-label="إغلاق الصورة"><X /></button></div>}
 
         <div className="grid grid-cols-2 gap-3 rounded-2xl bg-[#fff4f7] p-4">
-          <span>السعر: <b>{money(product.price)}</b></span>
+          <span>السعر: <Price product={product}/></span>
           <span>كود المنتج: <b>{product.sku}</b></span>
           <span>الجنس: <b>{product.gender || "مشترك/غير محدد"}</b></span>
           {productHasSizes && <span>العمر والقياس: <b>{confirmedSelected?.size || confirmedSelected?.age || "اختر القياس"}</b></span>}
@@ -861,10 +862,11 @@ function ProductDialog({
           </div>}
         </div>}
 
+        {confirmedSelected&&<div className="flex items-center justify-between rounded-xl bg-pink-50 p-3"><b>عدد القطع</b><QuantityStepper min={1} max={confirmedSelected.stock||1} value={quantity} onChange={setQuantity} label="قطع اللون والقياس المختار"/></div>}
         <button
           type="button"
           disabled={!selectedGroup || !confirmedSelected || confirmedSelected.stock < 1}
-          onClick={() => confirmedSelected && onAdd(product, confirmedSelected)}
+          onClick={() => confirmedSelected && onAdd(product, confirmedSelected,quantity)}
           className="rounded-full bg-[#d58fa7] py-3 font-bold text-white disabled:cursor-not-allowed disabled:opacity-40"
         >
           {!selectedGroup ? "اختر اللون أولاً" : selectedGroupHasSizes && !confirmedSelected ? "اختر القياس أولاً" : "أضف للسلة"}
@@ -984,3 +986,5 @@ function Checkout({
     </aside>
   );
 }
+
+function Price({product:p}:{product:Product}){return <span className="inline-flex flex-wrap items-center gap-2">{p.oldPrice!=null&&p.oldPrice>p.price&&<del className="text-xs font-normal text-stone-400">{money(p.oldPrice)}</del>}<b className="text-[#a43b67]">{money(p.price)}</b>{!!p.discountPercent&&<small className="rounded-full bg-rose-100 px-2 py-1 text-[10px] text-rose-700">خصم {p.discountPercent}%</small>}</span>}

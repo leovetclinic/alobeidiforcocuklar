@@ -1,3 +1,4 @@
+import {getDiscountPricing} from '@/lib/discount-config';
 import { getDb } from "@/db";
 import { orderItems, orders, products, settings, variantImages, variants } from "@/db/schema";
 import { desc, eq } from "drizzle-orm";
@@ -13,14 +14,14 @@ export async function POST(req: Request) {
   const x = await req.json();
   if (!x.customerName || !x.phone || !x.governorate || !x.address || !Array.isArray(x.items) || !x.items.length)
     return Response.json({ error: "بيانات الطلب غير مكتملة" }, { status: 400 });
-  const db = getDb(), validated: any[] = [];
+  const db = getDb(), validated: any[] = [], pricing=await getDiscountPricing();
   for (const item of x.items) {
     const quantity = Math.max(1, +item.quantity || 1), [v] = await db.select().from(variants).where(eq(variants.id, +item.variantId)).limit(1);
     if (!v || !v.active || v.stock < quantity) return Response.json({ error: "الكمية غير متوفرة لأحد المنتجات" }, { status: 409 });
     const [p] = await db.select().from(products).where(eq(products.id, v.productId)).limit(1);
     if (!p || !p.active) return Response.json({ error: "أحد المنتجات غير متوفر" }, { status: 409 });
     const [img] = await db.select().from(variantImages).where(eq(variantImages.variantId, v.id)).limit(1);
-    validated.push({ p, v, img, quantity });
+    validated.push({ p:{...p,price:pricing(p).salePrice}, v, img, quantity });
   }
   const config = Object.fromEntries((await db.select().from(settings)).map((s) => [s.key, s.value]));
   const deliveryFee = x.governorate === "بغداد" ? Math.max(0, +(config.baghdadDeliveryFee || 5000)) : Math.max(0, +(config.provinceDeliveryFee || 6000));

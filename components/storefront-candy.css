@@ -519,3 +519,12 @@
  .store-candy .customer-campaign-copy>p{min-height:3.3em}
 }
 @media(prefers-reduced-motion:reduce){.store-candy .campaign-stage .campaign-slide{transition:none}}
+
+@media(max-width:767px){
+ .store-candy .campaign-stage .campaign-slide{align-items:end}
+ .store-candy .customer-campaign-grid{gap:3px}
+ .store-candy .customer-campaign-copy{padding-top:0;padding-bottom:0}
+ .store-candy .customer-campaign-copy h1{min-height:0;margin:2px 0 4px}
+ .store-candy .customer-campaign-copy>p{min-height:0}
+ .store-candy .customer-campaign-copy>p:empty{display:none}
+}

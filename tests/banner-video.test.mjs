@@ -71,3 +71,11 @@ test('non-JSON upload failures show a useful message instead of Safari JSON patt
  await context.upload(new File(['video'],'clip.mp4',{type:'video/mp4'}),true);
  assert.match(notice,/حجم الفيديو/);assert.equal(context.uploadCount.current,0);
 });
+
+test('standby banner videos preload without autoplay, while the active video starts automatically',async()=>{
+ const {BannerMedia}=await moduleAt('components/banner-media.tsx');
+ const standby=renderToStaticMarkup(React.createElement(BannerMedia,{mediaType:'video',videoUrl:'/next.mp4',active:false,preload:'auto',alt:'التالي'}));
+ assert.match(standby,/preload="auto"/);assert.doesNotMatch(standby,/\sautoPlay(?:=|\s|>)/i);assert.doesNotMatch(standby,/\scontrols(?:=|\s|>)/i);
+ const active=renderToStaticMarkup(React.createElement(BannerMedia,{mediaType:'video',videoUrl:'/current.mp4',active:true,alt:'الحالي'}));
+ assert.match(active,/autoPlay/i);assert.match(active,/preload="auto"/);
+});

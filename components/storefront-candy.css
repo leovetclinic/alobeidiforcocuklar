@@ -481,3 +481,14 @@
  .store-candy .customer-campaign-navigation>button{width:27px;height:27px;border-radius:9px}
  .store-candy .customer-campaign-navigation>button svg{width:16px;height:16px}
 }
+
+/* Prioritize a larger photo and the opening headline on phones. */
+@media(max-width:767px){
+ .store-candy .customer-campaign .campaign-visual{max-height:clamp(200px,42svh,320px)!important}
+ .store-candy .customer-campaign-grid{gap:8px}
+ .store-candy .customer-campaign-copy h1{font-size:23px;line-height:1.45;margin:3px 0 5px}
+}
+
+/* Highlight the selected destination, rather than pinning the cart. */
+.store-candy .customer-bottom-nav>button:not([aria-current="page"]){background:transparent!important;color:#8a6682!important;border:1px solid transparent;box-shadow:none}
+.store-candy .customer-bottom-nav>button[aria-current="page"]{background:linear-gradient(135deg,#fae2f1,#eadbfa)!important;color:#8b458d!important;border:1px solid white;box-shadow:0 3px 10px #af76b51c}

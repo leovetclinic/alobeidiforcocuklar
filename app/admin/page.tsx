@@ -1,4 +1,5 @@
 "use client";
+import "./access.css";
 import {QuantityStepper} from "@/components/quantity-stepper";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -262,44 +263,22 @@ export default function Admin() {
   if (auth === null) return <Center>جاري التحميل...</Center>;
   if (!auth)
     return (
-      <main
-        dir="rtl"
-        className="grid min-h-screen place-items-center bg-[#fff9fb] p-4"
-      >
-        <form
-          onSubmit={login}
-          className="w-full max-w-sm rounded-3xl bg-white p-7 shadow-xl"
-        >
-          {settings.logo ? (
-            <img
-              src={settings.logo}
-              className="mx-auto size-24 rounded-full object-cover"
-            />
-          ) : (
-            <span className="mx-auto grid size-20 place-items-center rounded-full bg-[#dff0f8]">
-              <Baby />
-            </span>
-          )}
-          <h1 className="mt-4 text-center text-2xl font-black">
-            دخول إدارة العبيدي
-          </h1>
-          <input
-            name="username"
-            required
-            placeholder="اسم المستخدم"
-            className="input"
-          />
-          <input
-            name="password"
-            required
-            type="password"
-            placeholder="كلمة المرور"
-            className="input"
-          />
-          {notice && <p className="mt-3 text-red-600">{notice}</p>}
-          <button className="mt-5 flex w-full justify-center gap-2 rounded-xl bg-[#d58fa7] py-3 font-bold text-white">
-            <LogIn /> دخول
-          </button>
+      <main dir="rtl" className="admin-access">
+        <div className="access-decoration access-decoration-one" aria-hidden="true"><ShopIllustration kind="dress"/></div>
+        <div className="access-decoration access-decoration-two" aria-hidden="true"><ShopIllustration kind="box"/></div>
+        <form onSubmit={login} className="admin-access-card">
+          <a href="/" className="access-store-link"><ExternalLink size={16}/> واجهة الزبون</a>
+          <div className="access-brand-mark">{settings.logo?<img src={settings.logo} alt="شعار العبيدي"/>:<Baby size={48}/>}</div>
+          <span className="access-eyebrow">العبيدي لأناقة طفلك</span>
+          <h1>أهلاً بيك من جديد ✨</h1>
+          <p className="access-intro">سجّل دخولك وخلّي يومك مليان مبيعات حلوة</p>
+          <label htmlFor="admin-username">اسم المستخدم</label>
+          <input id="admin-username" name="username" required autoComplete="username" placeholder="اكتب اسم المستخدم" className="input"/>
+          <label htmlFor="admin-password">كلمة المرور</label>
+          <input id="admin-password" name="password" required type="password" autoComplete="current-password" placeholder="اكتب كلمة المرور" className="input"/>
+          {notice&&<p role="alert" className="access-error">{notice}</p>}
+          <button className="access-submit"><LogIn size={20}/> دخول لوحة الإدارة</button>
+          <small className="access-caption">منتجاتك، مخزونك ومبيعاتك… كلها بمكان واحد ♡</small>
         </form>
       </main>
     );

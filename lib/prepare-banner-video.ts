@@ -1,4 +1,4 @@
-export type BannerAspect="portrait"|"square"|"wide";
+export type BannerAspect="portrait"|"square"|"wide"|"original";
 export const BANNER_VIDEO_SECONDS=30;
 export function bannerVideoDimensions(aspect:BannerAspect){return aspect==='portrait'?{width:576,height:720}:aspect==='square'?{width:720,height:720}:{width:960,height:540};}
 export function bannerVideoCrop(width:number,height:number,targetWidth:number,targetHeight:number){const ratio=targetWidth/targetHeight;const sourceRatio=width/height;return sourceRatio>ratio?{sx:(width-height*ratio)/2,sy:0,sw:height*ratio,sh:height}:{sx:0,sy:(height-width/ratio)/2,sw:width,sh:width/ratio};}
@@ -27,9 +27,9 @@ async function prepareNativeVideo(original:File,aspect:BannerAspect,onProgress:(
     video.pause();
     if(video.currentTime>0){await new Promise<void>(resolve=>{const timer=setTimeout(resolve,1500);video.onseeked=()=>{clearTimeout(timer);resolve();};video.currentTime=0;});video.onseeked=null;}
     if(!video.videoWidth||!video.videoHeight||video.duration<=0)throw Error('تعذر قراءة مدة أو أبعاد الفيديو');
-    const target=bannerVideoDimensions(aspect),duration=Number.isFinite(video.duration)?Math.min(video.duration,BANNER_VIDEO_SECONDS):BANNER_VIDEO_SECONDS;
+    const target=aspect==='original'?{width:video.videoWidth,height:video.videoHeight}:bannerVideoDimensions(aspect),duration=Number.isFinite(video.duration)?Math.min(video.duration,BANNER_VIDEO_SECONDS):BANNER_VIDEO_SECONDS;
     // Avoid enlarging a low resolution source; use even dimensions for H.264.
-    const scale=Math.min(1,video.videoWidth/target.width,video.videoHeight/target.height);
+    const scale=aspect==='original'?Math.min(1,960/video.videoWidth,960/video.videoHeight):Math.min(1,video.videoWidth/target.width,video.videoHeight/target.height);
     canvas.width=Math.max(2,Math.floor(target.width*scale/2)*2);canvas.height=Math.max(2,Math.floor(target.height*scale/2)*2);
     const context=canvas.getContext('2d',{alpha:false});if(!context)throw Error('تعذر تجهيز صورة الفيديو');
     const crop=bannerVideoCrop(video.videoWidth,video.videoHeight,canvas.width,canvas.height);

@@ -1,0 +1,10 @@
+.banner-editor{position:relative;isolation:isolate}
+.banner-save-bar{position:sticky;top:8px;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px;border:2px solid white;border-radius:17px;background:linear-gradient(110deg,#f5e5fbf5,#fce5f1f5);box-shadow:0 6px 20px #a268a52a;backdrop-filter:blur(12px)}
+.banner-save-bar>span{font-size:13px;font-weight:bold;color:#8a588a}
+.banner-save-bar>button,.banner-upload-preview>button{display:flex;align-items:center;justify-content:center;min-height:42px;padding:10px 18px;border:1px solid white;border-radius:12px;background:linear-gradient(110deg,#c084c7,#9e58b1);font-size:14px;font-weight:bold;color:white;cursor:pointer}
+.banner-save-bar>button:disabled,.banner-upload-preview>button:disabled{opacity:.5;cursor:wait}
+.banner-upload-preview{border:1px solid #efd8ed;border-radius:20px;background:#fff7fd;padding:12px}
+.banner-upload-preview>img,.banner-upload-preview>video{display:block;width:auto;max-width:100%;height:auto;max-height:55dvh;margin-inline:auto;object-fit:contain;border-radius:13px}
+.banner-upload-preview>p{font-size:13px;color:#94708a;margin-block:12px}
+.banner-upload-preview>button{width:100%}
+@media(max-width:600px){.banner-save-bar{top:6px;padding:8px;gap:7px}.banner-save-bar>button{font-size:12px;padding:9px 12px}.banner-save-bar>span{font-size:12px}}

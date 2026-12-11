@@ -6,11 +6,11 @@ export function bannerVideoCrop(width:number,height:number,targetWidth:number,ta
 /** Decode directly from the local file; only the silent, prepared clip is uploaded. */
 async function prepareNativeVideo(original:File,aspect:BannerAspect,onProgress:(percent:number)=>void){
   if(typeof MediaRecorder==='undefined'||!HTMLCanvasElement.prototype.captureStream)throw Error('هذا المتصفح لا يدعم تجهيز الفيديو. افتح صفحة البنرات بمتصفح Safari أو Chrome محدث.');
-  const mimeType=['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp8','video/webm'].find(type=>MediaRecorder.isTypeSupported(type));
+  const mimeType=['video/mp4','video/webm','video/webm;codecs=vp8'].find(type=>{try{return !MediaRecorder.isTypeSupported?type==='video/mp4':MediaRecorder.isTypeSupported(type);}catch{return false;}});
   if(!mimeType)throw Error('صيغة تجهيز الفيديو غير مدعومة بهذا المتصفح');
   const source=URL.createObjectURL(original),video=document.createElement('video'),canvas=document.createElement('canvas');
   video.muted=true;video.defaultMuted=true;video.playsInline=true;video.preload='auto';
-  Object.assign(video.style,{position:'fixed',width:'1px',height:'1px',opacity:'0',pointerEvents:'none',bottom:'0'});video.setAttribute('aria-hidden','true');document.body.appendChild(video);
+  Object.assign(video.style,{position:'fixed',width:'120px',height:'90px',opacity:'1',pointerEvents:'none',bottom:'16px',left:'16px',zIndex:'200',objectFit:'contain',borderRadius:'12px',background:'#fff'});video.setAttribute('aria-hidden','true');document.body.appendChild(video);
   let stream:MediaStream|undefined,recorder:MediaRecorder|undefined,frame=0;
   const cleanup=()=>{cancelAnimationFrame(frame);video.pause();video.removeAttribute('src');video.load();video.remove();stream?.getTracks().forEach(track=>track.stop());URL.revokeObjectURL(source);};
   try{
@@ -62,8 +62,16 @@ async function prepareNativeVideo(original:File,aspect:BannerAspect,onProgress:(
 
 /** The heavier codec converter is loaded only in admin after native decoding fails. */
 export async function prepareBannerVideo(original:File,aspect:BannerAspect,onProgress:(percent:number)=>void){
-  try{return await prepareNativeVideo(original,aspect,onProgress);}
-  catch{return await prepareConvertedVideo(original,aspect,onProgress);}
+  // iOS photo-library files can be uploaded directly. Avoid fragile canvas recording
+  // for an already compatible MP4/MOV; larger files still use preparation.
+  const direct=directBannerVideo(original);
+  const ios=typeof navigator!=='undefined'&&(/iPad|iPhone|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1));
+  if(ios&&direct){onProgress(100);return {file:direct,poster:null,width:0,height:0,duration:0,originalUpload:true};}
+  try{return {...await prepareNativeVideo(original,aspect,onProgress),originalUpload:false};}
+  catch{
+    try{return {...await prepareConvertedVideo(original,aspect,onProgress),originalUpload:false};}
+    catch(error){if(direct){onProgress(100);return {file:direct,poster:null,width:0,height:0,duration:0,originalUpload:true};}throw error;}
+  }
 }
 function prepareConvertedVideo(original:File,aspect:BannerAspect,onProgress:(percent:number)=>void):Promise<{file:File;poster:File|null;width:number;height:number;duration:number}>{
  return new Promise((resolve,reject)=>{
@@ -79,4 +87,12 @@ function prepareConvertedVideo(original:File,aspect:BannerAspect,onProgress:(per
   worker.onerror=()=>{finish();reject(Error('تعذر تحميل محول الفيديو. تحقق من الإنترنت وأعد المحاولة.'));};
   worker.postMessage({file:original,aspect});
  });
+}
+
+/** Normalize photo-library MIME values without reading/copying the file bytes. */
+export function directBannerVideo(file:File){
+ if(file.size<1||file.size>30*1024*1024)return null;
+ const mime=file.type.split(';')[0].trim().toLowerCase();
+ const type=mime==='video/mp4'||mime==='video/quicktime'?mime:/\.(mp4|m4v)$/i.test(file.name)?'video/mp4':/\.mov$/i.test(file.name)?'video/quicktime':null;
+ return type?new File([file],file.name,{type}):null;
 }

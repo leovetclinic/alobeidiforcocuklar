@@ -423,3 +423,40 @@
  .customer-product-dialog-body{gap:12px}
 }
 @media(max-width:359px){.store-candy .customer-brand-name{font-size:13px}.store-candy .customer-header-row>.customer-brand img{width:40px;height:40px}.store-candy .customer-campaign-copy h1{font-size:22px}}
+
+/* Banner media uses its own proportions, with no fixed-height letterbox. */
+.store-candy .customer-campaign-grid{display:flex;flex-direction:column;align-items:stretch;gap:18px}
+.store-candy .customer-campaign-media,.store-candy .campaign-media-right .customer-campaign-media{order:0;width:100%;max-width:780px;margin:0 auto;padding:0;transform:none;overflow:hidden;border:2px solid white;border-radius:24px;background:transparent}
+.store-candy .customer-campaign .campaign-visual{display:block;width:100%;height:auto!important;max-height:none;aspect-ratio:auto;object-fit:contain;border-radius:21px;background:transparent}
+.store-candy .customer-campaign-copy{order:1;width:100%;max-width:900px;margin-inline:auto;padding:6px 12px}
+.store-candy .customer-campaign-copy h1{margin-top:0}
+.store-candy .campaign-media-spark{display:none}
+.customer-size-guide{border:2px solid white;border-radius:28px!important;background:linear-gradient(145deg,#fffbff,#faf1fc)!important;color:#603358;box-shadow:0 24px 80px #55305040}
+.customer-size-guide .size-guide-intro{position:relative;background:linear-gradient(115deg,#eee0fc,#fce1ee)!important;border-bottom:1px solid #fff;padding:20px 24px!important}
+.size-guide-symbol{display:grid;place-items:center;float:right;margin:2px 0 10px 12px;width:50px;height:50px;border:2px solid white;border-radius:17px;background:#fff8fd;color:#a362b2;box-shadow:0 5px 12px #a269a51a}
+.customer-size-guide .size-guide-intro>p:first-of-type{font-size:12px!important;color:#9a6c96;font-weight:700}
+.customer-size-guide .size-guide-intro h2{font-size:25px!important;color:#643862;line-height:1.5}
+.customer-size-guide .size-guide-intro>p:last-child{clear:both;border:1px solid white;border-radius:14px;background:#ffffffbd;color:#855f7c;font-size:12px!important}
+.customer-size-table{padding:8px 12px 14px}
+.customer-size-table table{border-collapse:separate!important;border-spacing:0 7px}
+.customer-size-guide th{color:#a16b9d;font-size:12px!important;background:#f5e9f7;border:0!important;position:sticky;top:0;z-index:1}
+.customer-size-guide th:first-child{border-radius:0 12px 12px 0}.customer-size-guide th:last-child{border-radius:12px 0 0 12px}
+.customer-size-guide tbody tr{border:0!important}
+.customer-size-guide td{background:white;border-top:1px solid #f1e2ef!important;border-bottom:1px solid #f1e2ef;padding:12px 8px!important;color:#78506d}
+.customer-size-guide tr:nth-child(even) td{background:#fcf6fd}
+.customer-size-guide td:first-child{border-right:1px solid #f1e2ef;border-radius:0 13px 13px 0;color:#a157a3;font-weight:800}
+.customer-size-guide td:last-child{border-left:1px solid #f1e2ef;border-radius:13px 0 0 13px}
+@media(max-width:767px){
+ .store-candy .customer-campaign{padding:10px 10px 13px}
+ .store-candy .customer-campaign-grid{gap:12px}
+ .store-candy .customer-campaign-media{border-radius:19px}
+ .store-candy .customer-campaign .campaign-visual{border-radius:16px}
+ .store-candy .customer-campaign-copy{padding:4px 5px}
+ .customer-size-guide .size-guide-intro{padding:15px!important}
+ .customer-size-guide .size-guide-intro h2{font-size:22px!important}
+ .size-guide-symbol{width:42px;height:42px;margin-left:9px;border-radius:14px}
+ .size-guide-symbol svg{width:23px;height:23px}
+ .customer-size-guide .size-guide-intro>p:not(:first-of-type){font-size:12px!important}
+ .customer-size-table{padding:4px 8px 9px}
+ .customer-size-guide td{padding:10px 5px!important;font-size:12px!important}
+}

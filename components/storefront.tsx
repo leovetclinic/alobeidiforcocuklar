@@ -1,4 +1,5 @@
 "use client";
+import {BannerMedia} from "@/components/banner-media";
 import {QuantityStepper} from "@/components/quantity-stepper";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -70,6 +71,8 @@ type Banner = {
   style?: Partial<BannerStyle> | null;
 };
 type BannerStyle = {
+  mediaType:string;
+  videoUrl:string;
   imageWidth: string;
   imageAspect: string;
   imagePosition: string;
@@ -94,7 +97,7 @@ type BannerStyle = {
   stat3Value: string;
   stat3Label: string;
 };
-const defaultBannerStyle: BannerStyle = {imageWidth:"46",imageAspect:"portrait",imagePosition:"left",titleSize:"48",subtitleSize:"18",textAlign:"right",background:"#fff8f4",buttonBg:"#a9bb9d",buttonColor:"#ffffff",secondButtonBg:"#fff0ef",secondButtonColor:"#c47f84",buttonRadius:"999",animation:"slide-up",showStats:true,badgeText:"متجر ملابس الأطفال",secondButtonText:"اكتشف الأقسام",secondButtonLink:"#categories",stat1Value:"12-48",stat1Label:"ساعة للتوصيل",stat2Value:"تلقائي",stat2Label:"منتج متنوع",stat3Value:"تلقائي",stat3Label:"توصيل بغداد"};
+const defaultBannerStyle: BannerStyle = {mediaType:"image",videoUrl:"",imageWidth:"46",imageAspect:"portrait",imagePosition:"left",titleSize:"48",subtitleSize:"18",textAlign:"right",background:"#fff8f4",buttonBg:"#a9bb9d",buttonColor:"#ffffff",secondButtonBg:"#fff0ef",secondButtonColor:"#c47f84",buttonRadius:"999",animation:"slide-up",showStats:true,badgeText:"متجر ملابس الأطفال",secondButtonText:"اكتشف الأقسام",secondButtonLink:"#categories",stat1Value:"12-48",stat1Label:"ساعة للتوصيل",stat2Value:"تلقائي",stat2Label:"منتج متنوع",stat3Value:"تلقائي",stat3Label:"توصيل بغداد"};
 type Cart = { product: Product; variant: Variant; qty: number };
 type PaymentMethod={id:number;name:string;logoUrl:string|null;active:boolean;sortOrder:number;actionType:string;whatsappMessage:string|null;directUrl:string|null};
 type BottomNavItem={id:string;label:string;icon:string;action:"home"|"categories"|"products"|"cart"|"tracking"|"category";target?:string;active?:boolean};
@@ -419,7 +422,7 @@ export default function Storefront() {
             >
               <div className="banner-grid grid items-center gap-7" style={{"--banner-image-width":`${bannerStyle.imageWidth}%`} as React.CSSProperties}>
                 <div key={`banner-image-${banner}`} className={`banner-motion banner-${bannerStyle.animation} overflow-hidden rounded-[2rem] border-[10px] border-white bg-white shadow-lg ${bannerStyle.imagePosition==="left"?"md:order-2":"md:order-1"}`}>
-                  {activeBanner?.imageUrl?<img src={activeBanner.imageUrl} alt={activeBanner.title} className={`${bannerStyle.imageAspect==="square"?"aspect-square":bannerStyle.imageAspect==="wide"?"aspect-[16/9]":"aspect-[4/5]"} w-full object-cover`}/>:<div className="grid aspect-[4/5] place-items-center bg-[#f8dce6]"><Baby size={72}/></div>}
+                  <BannerMedia imageUrl={activeBanner?.imageUrl} videoUrl={bannerStyle.videoUrl} mediaType={bannerStyle.mediaType} alt={activeBanner?.title||"بنر المتجر"} className={`${bannerStyle.imageAspect==="square"?"aspect-square":bannerStyle.imageAspect==="wide"?"aspect-[16/9]":"aspect-[4/5]"} w-full object-cover`}/>
                 </div>
                 <div key={`banner-copy-${banner}`} className={`banner-motion banner-${bannerStyle.animation} ${bannerStyle.imagePosition==="left"?"md:order-1":"md:order-2"}`} style={{textAlign:bannerStyle.textAlign==="center"?"center":"right",animationDelay:"90ms"}}>
                   {bannerStyle.badgeText&&<small className="inline-block rounded-full border bg-white/75 px-5 py-2 font-bold text-[#b3797f]">{bannerStyle.badgeText}</small>}

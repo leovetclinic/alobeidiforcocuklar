@@ -22,6 +22,7 @@ import {
   ExternalLink,
   Save,
 } from "lucide-react";
+import {CustomerAppearanceSettings} from "@/components/customer-appearance-settings";
 import {AppearanceSettings} from "@/components/admin-appearance";
 const AdminOverview=lazy(()=>import("@/components/admin-overview").then(m=>({default:m.AdminOverview})));
 import {offlineStore} from "@/lib/offline-pos";
@@ -901,6 +902,7 @@ function SettingsForm({ settings, setSettings, save }: any) {
   return (
     <>
       <AppearanceSettings/>
+      <CustomerAppearanceSettings settings={settings} onChange={setSettings}/>
       <div className="settings-heading flex justify-between">
         <h2 className="text-3xl font-black">الإعدادات</h2>
         <div className="flex gap-2">
@@ -1042,3 +1044,4 @@ function Center({ children }: { children: React.ReactNode }) {
     </div>
   );
 }
+

@@ -125,7 +125,7 @@ const defaultBottomNavItems:BottomNavItem[]=[{id:"home",label:"الرئيسية"
 const money = (n: number) => `${n.toLocaleString("en-US")} د.ع`;
 const governorates = ["بغداد","البصرة","نينوى","أربيل","السليمانية","دهوك","كركوك","الأنبار","صلاح الدين","ديالى","واسط","بابل","كربلاء","النجف","القادسية","المثنى","ذي قار","ميسان"];
 const sizeOptions = ["0-3 شهر","3-6 شهر","6-9 شهر","9-12 شهر","12-18 شهر","18-24 شهر","24-36 شهر"];
-function CustomerNavIcon({action}:{action:string}){if(action==="cart")return <ShopIllustration kind="bag" size={30}/>;const Icon=action==="home"?Home:action==="categories"||action==="category"?LayoutGrid:action==="cart"?ShoppingBag:action==="tracking"?Truck:Search;return <Icon size={23} strokeWidth={1.8}/>;}
+function CustomerNavIcon({action}:{action:string}){if(action==="cart")return <ShoppingCart size={25} strokeWidth={1.8}/>;const Icon=action==="home"?Home:action==="categories"||action==="category"?LayoutGrid:action==="cart"?ShoppingBag:action==="tracking"?Truck:Search;return <Icon size={23} strokeWidth={1.8}/>;}
 function InstagramIcon(){return <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>}
 function FacebookIcon(){return <svg viewBox="0 0 24 24" width="25" height="25" fill="currentColor"><path d="M14 8h3V4h-3c-3.3 0-5 2-5 5v2H6v4h3v9h4v-9h3.5l.5-4h-4V9c0-.7.3-1 1-1Z"/></svg>}
 function ProductImage({
@@ -417,7 +417,7 @@ export default function Storefront() {
             <button onClick={()=>go("offers")}><span><Tags size={25}/></span><b>عروض حلوة</b><ArrowLeft size={14}/></button>
             {sizeGuideRows.length>0&&<button onClick={()=>setSizeGuideOpen(true)}><span><Ruler size={25}/></span><b>دليل المقاسات</b><ArrowLeft size={14}/></button>}
           </div>
-          <div className="customer-delivery-ribbon"><Truck size={21}/><div><b>توصيل لكل العراق <span>خلال 12–48 ساعة</span></b><small>بغداد {money(+(store.baghdadDeliveryFee||5000))} · المحافظات {money(+(store.provinceDeliveryFee||6000))}</small></div><button onClick={()=>scrollToSection("track-order",0)}>تتبع طلبك</button></div>
+          <div className="customer-store-summary"><div className="customer-delivery-ribbon"><Truck size={21}/><div><b>توصيل لكل العراق <span>خلال 12–48 ساعة</span></b><small>بغداد {money(+(store.baghdadDeliveryFee||5000))} · المحافظات {money(+(store.provinceDeliveryFee||6000))}</small></div><button onClick={()=>scrollToSection("track-order",0)}>تتبع طلبك</button></div><div className="customer-product-count"><ShoppingBag size={19}/><b>{products.length}+</b><small>منتج متنوع</small></div></div>
         </section>}
 
         {!candy&&<section className="mx-auto max-w-7xl px-4 py-12 text-center">
@@ -837,12 +837,12 @@ function ProductDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent dir="rtl" className={`${candy?"customer-product-dialog":""} max-h-[90dvh] overflow-y-auto rounded-3xl pb-32 sm:max-w-2xl sm:pb-6`}>
-        <DialogHeader>
+        <DialogHeader className={candy?"customer-product-dialog-heading":""}>
           <DialogTitle className="text-right text-2xl">{product.name}</DialogTitle>
           <DialogDescription className="text-right">{product.shortDescription || "تفاصيل المنتج"}</DialogDescription>
         </DialogHeader>
-
-        <div className="relative overflow-hidden rounded-2xl touch-pan-y select-none" onTouchStart={(e) => setImageTouch(e.touches[0].clientX)} onTouchEnd={(e) => { if (imageTouch === null) return; const d = e.changedTouches[0].clientX - imageTouch; if (Math.abs(d) > 40) move(d < 0 ? 1 : -1); setImageTouch(null); }}>
+        <div className={candy?"customer-product-dialog-body":"contents"}>
+        <div className="customer-product-gallery relative overflow-hidden rounded-2xl touch-pan-y select-none" onTouchStart={(e) => setImageTouch(e.touches[0].clientX)} onTouchEnd={(e) => { if (imageTouch === null) return; const d = e.changedTouches[0].clientX - imageTouch; if (Math.abs(d) > 40) move(d < 0 ? 1 : -1); setImageTouch(null); }}>
           <button type="button" onClick={() => images[imageIndex]?.imageUrl && setImageOpen(true)} className="block w-full cursor-zoom-in bg-[#fffaf8]" aria-label="تكبير صورة المنتج">
             <ProductImage key={`${selectedColorKey}-${imageIndex}`} src={images[imageIndex]?.imageUrl} name={product.name} className="aspect-square w-full animate-in object-contain p-3 fade-in duration-300" />
           </button>
@@ -852,10 +852,10 @@ function ProductDialog({
             <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-2">{images.map((_, i) => <button type="button" key={i} onClick={() => setImageIndex(i)} className={`size-2.5 rounded-full ${i === imageIndex ? "bg-[#d58fa7]" : "bg-white"}`} aria-label={`الصورة ${i + 1}`} />)}</div>
           </>}
         </div>
-        {images.length > 1 && <div className="flex gap-2 overflow-x-auto pb-1">{images.map((img, i) => <button type="button" key={i} onClick={() => setImageIndex(i)} className={`shrink-0 overflow-hidden rounded-xl border-2 ${i === imageIndex ? "border-[#d58fa7]" : "border-transparent"}`}><img src={img.imageUrl} alt={`${product.name} ${i + 1}`} className="size-16 bg-white object-contain" /></button>)}</div>}
-        {imageOpen && <div className="fixed inset-0 z-[120] grid cursor-zoom-out place-items-center bg-black/85 p-3" onClick={() => setImageOpen(false)}><img src={images[imageIndex]?.imageUrl} alt={product.name} className="max-h-[94vh] max-w-[96vw] object-contain" /><button type="button" className="absolute left-4 top-4 grid size-11 place-items-center rounded-full bg-white text-black" aria-label="إغلاق الصورة"><X /></button></div>}
+        {images.length > 1 && <div className="customer-product-thumbnails flex gap-2 overflow-x-auto pb-1">{images.map((img, i) => <button type="button" key={i} onClick={() => setImageIndex(i)} className={`shrink-0 overflow-hidden rounded-xl border-2 ${i === imageIndex ? "border-[#d58fa7]" : "border-transparent"}`}><img src={img.imageUrl} alt={`${product.name} ${i + 1}`} className="size-16 bg-white object-contain" /></button>)}</div>}
+        {imageOpen && <div className="customer-product-zoom fixed inset-0 z-[120] grid cursor-zoom-out place-items-center bg-black/85 p-3" onClick={() => setImageOpen(false)}><img src={images[imageIndex]?.imageUrl} alt={product.name} className="max-h-[94vh] max-w-[96vw] object-contain" /><button type="button" className="absolute left-4 top-4 grid size-11 place-items-center rounded-full bg-white text-black" aria-label="إغلاق الصورة"><X /></button></div>}
 
-        <div className="grid grid-cols-2 gap-3 rounded-2xl bg-[#fff4f7] p-4">
+        <div className="customer-product-facts grid grid-cols-2 gap-3 rounded-2xl bg-[#fff4f7] p-4">
           <span>السعر: <Price product={product}/></span>
           <span>كود المنتج: <b>{product.sku}</b></span>
           <span>الجنس: <b>{product.gender || "مشترك/غير محدد"}</b></span>
@@ -863,10 +863,10 @@ function ProductDialog({
           <span>اللون: <b>{selectedGroup?.colorName || "اختر اللون"}</b></span>
           <span><b>{confirmedSelected ? (confirmedSelected.stock > 0 ? "متوفر" : "نفذت الكمية") : "بانتظار الاختيار"}</b></span>
         </div>
-        <p>{product.description}</p>
+        {product.description&&<p className="customer-product-description">{product.description}</p>}
 
-        <div>
-          <b>1- اختر اللون:</b>
+        <div className="customer-product-options">
+          <b>{candy?"اللون":"1- اختر اللون:"}</b>
           <div className="mt-3 flex flex-wrap gap-3">
             {colorGroups.map((group) => {
               const available = group.variants.some((variant) => variant.stock > 0);
@@ -886,8 +886,8 @@ function ProductDialog({
           </div>
         </div>
 
-        {productHasSizes && (!selectedGroup || selectedGroupHasSizes) && <div className={selectedGroup ? "" : "opacity-60"}>
-          <b>2- اختر القياس:</b>
+        {productHasSizes && (!selectedGroup || selectedGroupHasSizes) && <div className={`customer-product-options ${selectedGroup ? "" : "opacity-60"}`}>
+          <b>{candy?"القياس":"2- اختر القياس:"}</b>
           {!selectedGroup && <p className="mt-2 text-sm">اختر اللون أولاً حتى تظهر قياساته المتوفرة.</p>}
           {selectedGroup && <div className="mt-3 flex flex-wrap gap-3">
             {selectedGroup.variants.filter((variant) => variant.size?.trim() || variant.age?.trim()).map((variant) => (
@@ -904,7 +904,9 @@ function ProductDialog({
           </div>}
         </div>}
 
-        {confirmedSelected&&<div className="flex items-center justify-between rounded-xl bg-pink-50 p-3"><b>عدد القطع</b><QuantityStepper min={1} max={confirmedSelected.stock||1} value={quantity} onChange={setQuantity} label="قطع اللون والقياس المختار"/></div>}
+        </div>
+        <div className={candy?"customer-product-dialog-actions":"contents"}>
+        {confirmedSelected&&<div className="customer-product-quantity flex items-center justify-between rounded-xl bg-pink-50 p-3"><b>عدد القطع</b><QuantityStepper min={1} max={confirmedSelected.stock||1} value={quantity} onChange={setQuantity} label="قطع اللون والقياس المختار"/></div>}
         <button
           type="button"
           disabled={!selectedGroup || !confirmedSelected || confirmedSelected.stock < 1}
@@ -913,6 +915,7 @@ function ProductDialog({
         >
           {!selectedGroup ? "اختر اللون أولاً" : selectedGroupHasSizes && !confirmedSelected ? "اختر القياس أولاً" : "أضف للسلة"}
         </button>
+        </div>
       </DialogContent>
     </Dialog>
   );
@@ -1064,14 +1067,15 @@ function ModernCampaign({banner:current,style:s,count,index,onChange,store,produ
     <BabyParade variant="corners"/>
     <div className={`customer-campaign-grid ${s.imagePosition==='right'?'campaign-media-right':''}`}>
       <div key={`campaign-copy-${index}`} className="customer-campaign-copy" style={{textAlign:s.textAlign==='center'?'center':'right'}}>
-        {s.badgeText&&<span className="customer-eyebrow"><Sparkles size={14}/>{s.badgeText}</span>}
+        
         <h1>{current?.title||store.storeName||'العبيدي لأناقة طفلك'}</h1>
         {current?.subtitle&&<p>{current.subtitle}</p>}
         <div className="customer-campaign-actions"><a href={current?.buttonLink||'#products'} className="customer-primary"><ShoppingBag size={18}/>{current?.buttonText||'تسوق المنتجات'}</a>{s.secondButtonText&&<a href={s.secondButtonLink||'#categories'} className="customer-secondary"><LayoutGrid size={17}/>{s.secondButtonText}</a>}</div>
-        {s.showStats&&<div className="customer-campaign-stats">{[[s.stat1Value,s.stat1Label,Clock3],[s.stat2Value==='تلقائي'?`${productCount}+`:s.stat2Value,s.stat2Label,ShoppingBag],[s.stat3Value==='تلقائي'?money(+(store.baghdadDeliveryFee||5000)):s.stat3Value,s.stat3Label,Truck]].filter(([,label])=>!/توصيل|شحن|ساعة/.test(String(label))).map(([value,label,Icon],i)=>{const I=Icon as typeof Truck;return <div key={i}><I size={19}/><span><b>{value as string}</b><small>{label as string}</small></span></div>})}</div>}
+        {s.showStats&&<div className="customer-campaign-stats">{[[s.stat1Value,s.stat1Label,Clock3],[s.stat2Value==='تلقائي'?`${productCount}+`:s.stat2Value,s.stat2Label,ShoppingBag],[s.stat3Value==='تلقائي'?money(+(store.baghdadDeliveryFee||5000)):s.stat3Value,s.stat3Label,Truck]].filter(([,label])=>!/توصيل|شحن|ساعة|منتج/.test(String(label))).map(([value,label,Icon],i)=>{const I=Icon as typeof Truck;return <div key={i}><I size={19}/><span><b>{value as string}</b><small>{label as string}</small></span></div>})}</div>}
       </div>
       {hasMedia&&<div key={`campaign-media-${index}`} className="customer-campaign-media"><BannerMedia imageUrl={current?.imageUrl} videoUrl={s.videoUrl} mediaType={s.mediaType} alt={current?.title||'بنر المتجر'} className={`campaign-visual campaign-${s.imageAspect}`}/><span className="campaign-media-spark" aria-hidden="true">✧</span></div>}
     </div>
     {count>1&&<div className="customer-campaign-navigation"><button aria-label="البنر السابق" onClick={()=>onChange((index-1+count)%count)}><ChevronRight size={18}/></button><div>{Array.from({length:count},(_,i)=><button key={i} aria-label={`عرض البنر ${i+1}`} aria-current={index===i?'true':undefined} onClick={()=>onChange(i)}/>)}</div><button aria-label="البنر التالي" onClick={()=>onChange((index+1)%count)}><ChevronLeft size={18}/></button></div>}
   </article>;
 }
+

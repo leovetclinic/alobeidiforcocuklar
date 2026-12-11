@@ -1,9 +1,19 @@
 "use client";
+import "@/components/storefront-candy.css";
+import {BabyParade} from "@/components/baby-parade";
+import {ShopIllustration} from "@/components/shop-illustration";
 import {BannerMedia} from "@/components/banner-media";
 import {QuantityStepper} from "@/components/quantity-stepper";
 import { useEffect, useMemo, useState } from "react";
 import {
   Baby,
+  Sparkles,
+  ArrowLeft,
+  SlidersHorizontal,
+  Home,
+  LayoutGrid,
+  Tags,
+  Ruler,
   Heart,
   Search,
   ShoppingBag,
@@ -105,6 +115,7 @@ const defaultBottomNavItems:BottomNavItem[]=[{id:"home",label:"الرئيسية"
 const money = (n: number) => `${n.toLocaleString("en-US")} د.ع`;
 const governorates = ["بغداد","البصرة","نينوى","أربيل","السليمانية","دهوك","كركوك","الأنبار","صلاح الدين","ديالى","واسط","بابل","كربلاء","النجف","القادسية","المثنى","ذي قار","ميسان"];
 const sizeOptions = ["0-3 شهر","3-6 شهر","6-9 شهر","9-12 شهر","12-18 شهر","18-24 شهر","24-36 شهر"];
+function CustomerNavIcon({action}:{action:string}){const Icon=action==="home"?Home:action==="categories"||action==="category"?LayoutGrid:action==="cart"?ShoppingBag:action==="tracking"?Truck:Search;return <Icon size={23} strokeWidth={1.8}/>;}
 function InstagramIcon(){return <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>}
 function FacebookIcon(){return <svg viewBox="0 0 24 24" width="25" height="25" fill="currentColor"><path d="M14 8h3V4h-3c-3.3 0-5 2-5 5v2H6v4h3v9h4v-9h3.5l.5-4h-4V9c0-.7.3-1 1-1Z"/></svg>}
 function ProductImage({
@@ -117,7 +128,7 @@ function ProductImage({
   className?: string;
 }) {
   return src ? (
-    <img src={src} alt={name} className={className} />
+    <img src={src} alt={name} className={className} loading="lazy" decoding="async" />
   ) : (
     <div
       className={`${className} grid place-items-center bg-gradient-to-br from-[#f8dce6] to-[#dff0f8]`}
@@ -127,6 +138,8 @@ function ProductImage({
   );
 }
 export default function Storefront() {
+  const [visibleCount,setVisibleCount]=useState(24);
+  const [filtersOpen,setFiltersOpen]=useState(false);
   const [quantities,setQuantities]=useState<Record<number,number>>({});
   const [products, setProducts] = useState<Product[]>([]),
     [categories, setCategories] = useState<Category[]>([]),
@@ -220,6 +233,8 @@ export default function Storefront() {
   const colors=useMemo(()=>Array.from(new Set(products.flatMap(p=>p.variants.map(v=>v.colorName).filter(Boolean) as string[]))),[products]);
   const sizes=useMemo(()=>Array.from(new Set([...sizeOptions,...products.flatMap(p=>p.variants.map(v=>v.size||v.age).filter(Boolean) as string[])])),[products]);
   const bottomNavItems=useMemo<BottomNavItem[]>(()=>{try{const parsed=JSON.parse(store.bottomNavItems||"[]");return Array.isArray(parsed)&&parsed.length?parsed.filter((x:BottomNavItem)=>x.active!==false):defaultBottomNavItems}catch{return defaultBottomNavItems}},[store.bottomNavItems]);
+  const candy=store.customerAppearance!=="classic";
+  useEffect(()=>setVisibleCount(24),[query,category,mode,filterGender,filterColor,filterSize,sortBy]);
   const suggestions = query ? shown.slice(0, 5) : [];
   const total = cart.reduce((s, x) => s + x.product.price * x.qty, 0);
   const sizeGuideRows=(store.sizeGuide||"").split("\n").map(line=>line.split("|").map(x=>x.trim())).filter(row=>row[0]);
@@ -290,12 +305,12 @@ export default function Storefront() {
   return (
     <div
       dir="rtl"
-      className="store-theme min-h-screen pb-24 md:pb-0"
+      className={`store-theme ${candy?"store-candy":"store-classic"} min-h-screen pb-24 md:pb-0`}
       style={{"--site-bg":store.themeBackground||"#fff9fb","--site-text":store.themeText||"#55434c","--site-primary":store.themePrimary||"#d58fa7","--site-secondary":store.themeSecondary||"#b56d86","--site-soft":store.themeSoft||"#f8dce6","--site-accent":store.themeAccent||"#dff0f8","--site-border":store.themeBorder||"#eadfd2","--site-footer":store.themeFooter||"#55434c",background:store.themeBackground||"#fff9fb",color:store.themeText||"#55434c"} as React.CSSProperties}
     >
       <SeasonalEffects effects={effects} disabled={effectsDisabled} suppress={purchaseFocused}/>
-      <header data-store-header className="sticky top-0 z-40 border-b border-[#f0dce4] bg-[#fff9fb]/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
+      <header data-store-header className="customer-header sticky top-0 z-40 border-b border-[#f0dce4] bg-[#fff9fb]/95 backdrop-blur">
+        <div className="customer-header-row mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
           <button type="button" aria-label="فتح القائمة" aria-expanded={mobileMenuOpen} onClick={()=>setMobileMenuOpen(true)} className="grid size-11 place-items-center rounded-2xl border border-[#eadfd2] bg-white shadow-sm md:hidden"><Menu size={27}/></button>
           <a href="#home" className="flex items-center gap-2 font-black">
             {store.logo ? (
@@ -309,7 +324,7 @@ export default function Storefront() {
                 <Baby />
               </span>
             )}
-            <span>{store.storeName || "العبيدي لأناقة طفلك"}</span>
+            <span className="customer-brand-name">{store.storeName || "العبيدي لأناقة طفلك"}{candy&&<small>حكاية أناقة تبدأ من هنا ✧</small>}</span>
           </a>
           <nav className="hidden gap-6 font-bold md:flex">
             <button onClick={home}>الرئيسية</button>
@@ -325,7 +340,7 @@ export default function Storefront() {
             {sizeGuideRows.length>0&&<button onClick={()=>setSizeGuideOpen(true)}>دليل المقاسات</button>}
           </nav>
           <div className="flex gap-4">
-            <Heart />
+            {candy?<span className="customer-header-spark" aria-hidden="true"><Sparkles size={20}/></span>:<Heart />}
             <a href="#cart" className={`relative transition-transform ${cartPulse?"scale-125 animate-bounce text-[#d58fa7]":""}`}>
               <ShoppingBag />
               {cart.length > 0 && (
@@ -336,14 +351,14 @@ export default function Storefront() {
             </a>
           </div>
         </div>
-        <div className="relative mx-auto max-w-7xl px-4 pb-3">
+        <div className="customer-search relative mx-auto max-w-7xl px-4 pb-3">
           <label className="flex gap-2 rounded-full border bg-white px-4 py-2">
             <Search />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               className="w-full outline-none"
-              placeholder="ابحثي عن منتج، لون، عمر أو مقاس..."
+              placeholder="ابحث عن منتج، لون، عمر أو مقاس..."
             />
           </label>
           {suggestions.length > 0 && (
@@ -393,7 +408,23 @@ export default function Storefront() {
           </aside>
         </div>}
       <main id="home">
-        <section className="mx-auto max-w-7xl px-4 py-12 text-center">
+        {candy&&<section className="customer-welcome mx-auto max-w-7xl px-4">
+          <div className="customer-welcome-card">
+            <div className="customer-welcome-copy"><span className="customer-eyebrow"><Sparkles size={14}/> تفاصيل صغيرة… فرحة كبيرة</span>
+              <h1>أحلى الحكايات<br/><span>تبدأ بخطوة صغيرة</span></h1>
+              <p>ملابس ومستلزمات مختارة بحب، لأجمل أيام صغيرك.</p>
+              <div className="customer-welcome-actions"><button onClick={()=>go("all")} className="customer-primary">اكتشف المجموعة <ArrowLeft size={17}/></button><button onClick={()=>scrollToSection("categories",0)} className="customer-secondary"><LayoutGrid size={17}/> الأقسام</button></div>
+            </div><div className="customer-welcome-art"><span className="customer-art-note">عالم صغير… مليان فرح ♡</span><BabyParade/></div>
+          </div>
+          <div className="customer-quick-links">
+            <button onClick={()=>go("new")}><span><ShopIllustration kind="dress" size={40}/></span><b>وصل حديثاً</b><ArrowLeft size={14}/></button>
+            <button onClick={()=>go("offers")}><span><Tags size={25}/></span><b>عروض حلوة</b><ArrowLeft size={14}/></button>
+            {sizeGuideRows.length>0&&<button onClick={()=>setSizeGuideOpen(true)}><span><Ruler size={25}/></span><b>دليل المقاسات</b><ArrowLeft size={14}/></button>}
+          </div>
+          <div className="customer-trust"><span><Truck size={16}/> توصيل لكل العراق</span><i/><span><Heart size={15}/> مختار بحب لصغيرك</span><i/><span><MessageCircle size={15}/> نساعدك بالاختيار</span></div>
+        </section>}
+
+        {!candy&&<section className="mx-auto max-w-7xl px-4 py-12 text-center">
           <div className="mx-auto max-w-3xl">
             <span className="rounded-full bg-[#f8dce6] px-4 py-2 text-sm font-bold">
               أناقة تليق بأجمل بداية
@@ -412,8 +443,9 @@ export default function Storefront() {
             </button>
           </div>
         </section>
+        }
         {banners.length > 0 && (
-          <section className="mx-auto max-w-7xl px-4 pb-8">
+          <section className="customer-banners mx-auto max-w-7xl px-4 pb-8">
             <article
               onTouchStart={(e)=>setBannerTouch(e.touches[0].clientX)}
               onTouchEnd={(e)=>{if(bannerTouch===null||banners.length<2)return;const d=e.changedTouches[0].clientX-bannerTouch;if(Math.abs(d)>45)setBanner((x)=>(x+(d<0?1:-1)+banners.length)%banners.length);setBannerTouch(null)}}
@@ -445,23 +477,23 @@ export default function Storefront() {
             </article>
           </section>
         )}
-        <section id="categories" className="mx-auto max-w-7xl px-4 py-8">
+        <section id="categories" className="customer-categories mx-auto max-w-7xl px-4 py-8">
           <p className="font-bold text-[#b3797f]">كل ما يحتاجه صغيرك</p>
-          <h2 className="mb-6 text-3xl font-black">تسوقي حسب القسم</h2>
-          <div className="flex snap-x snap-mandatory items-stretch gap-3 overflow-x-auto scroll-smooth pb-3 sm:grid sm:grid-cols-3 sm:overflow-visible lg:grid-cols-5">
-            <button onClick={()=>go("all")} className="min-w-[44%] snap-center rounded-3xl border border-[#eadfd2] bg-gradient-to-br from-[#f8dce6] to-[#dff0f8] p-4 text-center shadow-sm transition-transform duration-300 hover:-translate-y-1 sm:min-w-0"><span className="mb-2 block text-3xl">🛍️</span><b>كل المنتجات</b><small className="mt-2 block text-gray-600">عرض الجميع</small></button>
+          <h2 className="mb-6 text-3xl font-black">{candy&&<span className="customer-heading-icon"><ShopIllustration kind="bag" size={38}/></span>}تسوق حسب القسم</h2>
+          <div className="customer-category-grid flex snap-x snap-mandatory items-stretch gap-3 overflow-x-auto scroll-smooth pb-3 sm:grid sm:grid-cols-3 sm:overflow-visible lg:grid-cols-5">
+            <button onClick={()=>go("all")} className="min-w-[44%] snap-center rounded-3xl border border-[#eadfd2] bg-gradient-to-br from-[#f8dce6] to-[#dff0f8] p-4 text-center shadow-sm transition-transform duration-300 hover:-translate-y-1 sm:min-w-0"><span className="mb-2 block text-3xl">{candy?<ShopIllustration kind="bag" size={54}/>:"🛍️"}</span><b>كل المنتجات</b><small className="mt-2 block text-gray-600">عرض الجميع</small></button>
             {categories.filter((c) => !c.parentId).length ? categories.filter((c) => !c.parentId).map((c) => {
               const shape=c.displayShape||"rounded",mode=c.displayMode||"icon";
               const shapeClass=shape==="circle"?"aspect-square min-w-[44%] rounded-full text-center":shape==="square"?"aspect-square min-w-[44%] rounded-3xl text-center":"min-w-[64%] rounded-3xl text-right";
               return <button key={c.id} onClick={() => filterCategory(c.id)} className={`${shapeClass} snap-center overflow-hidden border border-[#eadfd2] bg-white p-4 shadow-sm transition-transform duration-300 hover:-translate-y-1 sm:min-w-0`}>
-                {mode==="image"&&c.imageUrl?<img src={c.imageUrl} alt={c.name} className={`mx-auto mb-3 object-cover ${shape==="circle"?"size-24 rounded-full":shape==="square"?"h-28 w-full rounded-2xl":"h-24 w-full rounded-2xl"}`}/>:mode==="icon"?<span className="mb-3 block text-3xl">{c.icon||"🧸"}</span>:null}
+                {mode==="image"&&c.imageUrl?<img src={c.imageUrl} alt={c.name} className={`mx-auto mb-3 object-cover ${shape==="circle"?"size-24 rounded-full":shape==="square"?"h-28 w-full rounded-2xl":"h-24 w-full rounded-2xl"}`}/>:mode==="icon"?<span className="customer-category-icon mb-3 block text-3xl">{c.icon||"🧸"}</span>:null}
                 <b className="block">{c.name}</b>
                 {shape!=="circle"&&<small className="mt-2 block text-gray-500">{categories.filter((x) => x.parentId === c.id).slice(0, 3).map((x) => x.name).join(" • ")}</small>}
               </button>
             }) : <p className="col-span-full rounded-2xl bg-white p-5">أضف الأقسام من لوحة الإدارة.</p>}
           </div>
         </section>
-        <section id="products" className="mx-auto max-w-7xl px-4 py-10">
+        <section id="products" className="customer-products mx-auto max-w-7xl px-4 py-10">
           <p className="font-bold text-[#b3797f]">
             {mode === "offers"
               ? "تخفيضات مختارة"
@@ -478,7 +510,8 @@ export default function Storefront() {
                 ? "أحدث المنتجات"
                 : "اختيارات لصغيرك"}
           </h2>
-          {mode === "all" && !category && <div className="mb-6 grid gap-3 rounded-3xl border bg-white p-4 sm:grid-cols-2 lg:grid-cols-3">
+          {candy&&<div className="customer-filter-toolbar"><span>{shown.length} منتج <span aria-hidden="true">✧</span></span><button onClick={()=>setFiltersOpen(x=>!x)} aria-expanded={filtersOpen} aria-controls="customer-filters"><SlidersHorizontal size={17}/> ترتيب وتصفية</button></div>}
+          {((mode === "all" && !category)||candy) && (!candy||filtersOpen) && <div id="customer-filters" className="mb-6 grid gap-3 rounded-3xl border bg-white p-4 sm:grid-cols-2 lg:grid-cols-3">
             <label className="flex items-center gap-2 rounded-2xl border px-3"><Search size={20}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="ابحث بالاسم أو الكود" className="w-full py-3 outline-none"/></label>
             <select value={filterGender} onChange={e=>setFilterGender(e.target.value)} className="input"><option value="">كل الأنواع</option><option>بناتي</option><option>ولادي</option><option>مشترك</option></select>
             <select value={filterColor} onChange={e=>setFilterColor(e.target.value)} className="input"><option value="">كل الألوان</option>{colors.map(c=><option key={c}>{c}</option>)}</select>
@@ -491,7 +524,7 @@ export default function Storefront() {
             </p>
           ) : (
             <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-              {shown.map((p) => {
+              {(candy?shown.slice(0,visibleCount):shown).map((p) => {
                 const v = choose(p);
                 const soldOut = p.variants.every((x) => x.stock < 1);
                 const colorChoices = Array.from(
@@ -507,9 +540,10 @@ export default function Storefront() {
                 return (
                   <article
                     key={p.id}
-                    className="animate-in overflow-hidden rounded-[2rem] border bg-white fade-in slide-in-from-bottom-3 duration-500 transition-transform hover:-translate-y-1 hover:shadow-lg"
+                    className="customer-product-card animate-in overflow-hidden rounded-[2rem] border bg-white fade-in slide-in-from-bottom-3 duration-500 transition-transform hover:-translate-y-1 hover:shadow-lg"
                   >
                     <button
+                      aria-label={`تفاصيل ${p.name}`}
                       onClick={() => setDetail(p)}
                       className="relative block w-full overflow-hidden"
                     >
@@ -520,7 +554,7 @@ export default function Storefront() {
                       />
                       {!!p.discountPercent&&<span className="absolute right-2 top-2 grid size-12 content-center rounded-full bg-rose-500 text-center text-[10px] font-black leading-tight text-white shadow-md">خصم<b className="text-sm">{p.discountPercent}%</b></span>}{soldOut&&<span className="absolute inset-0 grid place-items-center bg-slate-600/35"><i className="absolute h-1.5 w-[145%] -rotate-45 rounded-full bg-slate-700/85"/><b className="relative z-10 rounded-full bg-slate-800/90 px-5 py-2.5 text-base text-white shadow-xl">نفذت الكمية</b></span>}
                     </button>
-                    <div className="p-4">
+                    <div className="customer-product-info p-4">
                       <div>
                         {p.newArrival && (
                           <small className="ml-2 rounded-full bg-[#dff0f8] px-2 py-1">
@@ -535,7 +569,7 @@ export default function Storefront() {
                       </div>
                       <button
                         onClick={() => setDetail(p)}
-                        className="mt-3 text-right font-black hover:text-[#b56d86]"
+                        className="customer-product-name mt-3 text-right font-black hover:text-[#b56d86]"
                       >
                         {p.name}
                       </button>
@@ -573,8 +607,9 @@ export default function Storefront() {
               })}
             </div>
           )}
+          {candy&&shown.length>visibleCount&&<div className="customer-load-more"><button onClick={()=>setVisibleCount(n=>n+24)}>عرض المزيد من المنتجات <Plus size={17}/></button><small>عرض {Math.min(visibleCount,shown.length)} من {shown.length} منتج</small></div>}
         </section>
-        {!query && !category && mode === "all" && categories.filter((c) => !c.parentId).map((c) => {
+        {!candy && !query && !category && mode === "all" && categories.filter((c) => !c.parentId).map((c) => {
           const ids = [c.id, ...categories.filter((x) => x.parentId === c.id).map((x) => x.id)];
           const sectionProducts = products.filter((p) => ids.includes(p.categoryId || 0)).slice(0, 4);
           if (!sectionProducts.length) return null;
@@ -592,7 +627,7 @@ export default function Storefront() {
           className="mx-auto my-10 grid max-w-7xl gap-6 px-4 lg:grid-cols-[1fr_360px]"
         >
           <div className="rounded-[2rem] bg-white p-5">
-            <h2 className="text-2xl font-black">سلة التسوق</h2>
+            <h2 className="customer-cart-title text-2xl font-black">{candy&&<ShopIllustration kind="bag" size={42}/>}سلة التسوق</h2>
             {!cart.length ? (
               <p className="py-10 text-center">
                 سلتك بعدّها تنتظر اختياراتك الجميلة 🤍
@@ -601,7 +636,7 @@ export default function Storefront() {
               cart.map((x, i) => (
                 <div
                   key={x.variant.id}
-                  className="flex items-center gap-3 border-b py-4"
+                  className="customer-cart-line flex items-center gap-3 border-b py-4"
                 >
                   <ProductImage
                     src={x.variant.images[0]?.imageUrl}
@@ -715,8 +750,8 @@ export default function Storefront() {
         </div>
         <p className="mx-auto mt-8 max-w-7xl border-t border-white/15 pt-5 text-center text-sm text-white/75">{store.copyright||"© جميع الحقوق محفوظة للعبيدي لأناقة طفلك 2026."}</p>
       </footer>
-      {!detail&&<nav aria-label="التنقل السريع" className="fixed inset-x-0 bottom-0 z-[70] grid rounded-t-[2rem] border-t border-[#eadfd2] bg-[#f1e6dc]/95 px-2 pb-[max(.5rem,env(safe-area-inset-bottom))] pt-2 text-[#65585b] shadow-[0_-8px_30px_rgba(70,55,48,.12)] backdrop-blur md:hidden" style={{gridTemplateColumns:`repeat(${Math.max(1,bottomNavItems.length)},minmax(0,1fr))`}}>
-        {bottomNavItems.map(item=><button key={item.id} onClick={()=>useBottomItem(item)} className={`relative grid place-items-center gap-1 rounded-2xl px-1 py-2 text-[11px] font-black transition-colors duration-200 ${bottomActive===item.id?"bg-white/65 text-[#b56d86]":"text-[#65585b]"}`}><span className="text-[23px] leading-none">{item.icon||"•"}</span><span className="max-w-full truncate">{item.label}</span>{item.action==="cart"&&cart.length>0&&<b className="absolute left-2 top-1 grid size-5 place-items-center rounded-full bg-[#cf858e] text-[10px] text-white">{cart.length}</b>}</button>)}
+      {!detail&&<nav aria-label="التنقل السريع" className="customer-bottom-nav fixed inset-x-0 bottom-0 z-[70] grid rounded-t-[2rem] border-t border-[#eadfd2] bg-[#f1e6dc]/95 px-2 pb-[max(.5rem,env(safe-area-inset-bottom))] pt-2 text-[#65585b] shadow-[0_-8px_30px_rgba(70,55,48,.12)] backdrop-blur md:hidden" style={{gridTemplateColumns:`repeat(${Math.max(1,bottomNavItems.length)},minmax(0,1fr))`}}>
+        {bottomNavItems.map(item=><button key={item.id} onClick={()=>useBottomItem(item)} className={`relative grid place-items-center gap-1 rounded-2xl px-1 py-2 text-[11px] font-black transition-colors duration-200 ${bottomActive===item.id?"bg-white/65 text-[#b56d86]":"text-[#65585b]"}`}><span className="text-[23px] leading-none">{candy?<CustomerNavIcon action={item.action}/>:item.icon||"•"}</span><span className="max-w-full truncate">{item.label}</span>{item.action==="cart"&&cart.length>0&&<b className="absolute left-2 top-1 grid size-5 place-items-center rounded-full bg-[#cf858e] text-[10px] text-white">{cart.length}</b>}</button>)}
       </nav>}
       {!detail&&<a
         className="fixed bottom-24 left-4 z-[75] grid size-14 place-items-center rounded-full bg-[#25d366] text-white shadow-lg md:bottom-5"
@@ -726,6 +761,7 @@ export default function Storefront() {
       </a>}
       {recentlyAdded!==null&&<div className="fixed bottom-24 right-1/2 z-[90] flex translate-x-1/2 animate-in items-center gap-2 rounded-full bg-emerald-600 px-5 py-3 font-black text-white shadow-2xl fade-in slide-in-from-bottom-4 md:bottom-8"><CheckCircle2/> تمت إضافة المنتج إلى السلة</div>}
       <ProductDialog
+        candy={candy}
         product={detail}
         open={!!detail}
         onOpenChange={(o) => !o && setDetail(null)}
@@ -736,7 +772,7 @@ export default function Storefront() {
         onAdd={add}
       />
       {sizeGuideOpen&&<div className="fixed inset-0 z-[110] grid place-items-center bg-[#3c3035]/65 p-3" onClick={()=>setSizeGuideOpen(false)}>
-        <section role="dialog" aria-modal="true" aria-label="دليل المقاسات" onClick={e=>e.stopPropagation()} className="size-guide-modal max-h-[92vh] w-full max-w-5xl overflow-hidden rounded-[2rem] bg-white shadow-2xl">
+        <section role="dialog" aria-modal="true" aria-label="دليل المقاسات" onClick={e=>e.stopPropagation()} className={`${candy?"customer-size-guide":""} size-guide-modal max-h-[92vh] w-full max-w-5xl overflow-hidden rounded-[2rem] bg-white shadow-2xl`}>
           <div className="relative bg-gradient-to-l from-[#f8dce6] to-[#dff0f8] p-5 md:p-7"><button onClick={()=>setSizeGuideOpen(false)} className="absolute left-4 top-4 grid size-10 place-items-center rounded-full bg-white shadow" aria-label="إغلاق"><X/></button><p className="font-bold text-[#b3797f]">{store.storeName||"العبيدي لأناقة طفلك"}</p><h2 className="mt-1 text-3xl font-black">دليل المقاسات</h2><p className="mt-2">استخدم هذا الدليل لاختيار المقاس المناسب لطفلك حسب العمر والوزن.</p><p className="mt-3 rounded-2xl bg-white/70 p-3 text-sm font-bold">المقاسات تقريبية وقد تختلف حسب الشركة المصنعة. إذا كنت غير متأكد، اختر المقاس الأكبر.</p></div>
           <div className="max-h-[55vh] overflow-auto"><table className="w-full min-w-[620px] border-collapse text-right"><thead className="sticky top-0 bg-[#fff9fb]"><tr><th className="p-4">المقاس</th><th className="p-4">الفئة العمرية</th><th className="p-4">الوزن التقريبي</th></tr></thead><tbody>{sizeGuideRows.map((row,i)=><tr key={`${row[0]}-${i}`} className="border-t transition hover:bg-[#fff9fb]"><td className="p-4 font-black text-[#b56d86]">{row[0]}</td><td className="p-4">{row[1]||"-"}</td><td className="p-4">{row[2]||"-"}</td></tr>)}</tbody></table></div>
         </section>
@@ -745,6 +781,7 @@ export default function Storefront() {
   );
 }
 function ProductDialog({
+  candy,
   product,
   open,
   onOpenChange,
@@ -752,6 +789,7 @@ function ProductDialog({
   onSelect,
   onAdd,
 }: {
+  candy?:boolean;
   product: Product | null;
   open: boolean;
   onOpenChange: (v: boolean) => void;
@@ -797,7 +835,7 @@ function ProductDialog({
   const move = (direction: number) => images.length > 1 && setImageIndex((x) => (x + direction + images.length) % images.length);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent dir="rtl" className="max-h-[90dvh] overflow-y-auto rounded-3xl pb-32 sm:max-w-2xl sm:pb-6">
+      <DialogContent dir="rtl" className={`${candy?"customer-product-dialog":""} max-h-[90dvh] overflow-y-auto rounded-3xl pb-32 sm:max-w-2xl sm:pb-6`}>
         <DialogHeader>
           <DialogTitle className="text-right text-2xl">{product.name}</DialogTitle>
           <DialogDescription className="text-right">{product.shortDescription || "تفاصيل المنتج"}</DialogDescription>
@@ -991,3 +1029,4 @@ function Checkout({
 }
 
 function Price({product:p}:{product:Product}){return <span className="inline-flex flex-wrap items-center gap-2">{p.oldPrice!=null&&p.oldPrice>p.price&&<del className="text-xs font-normal text-stone-400">{money(p.oldPrice)}</del>}<b className="text-[#a43b67]">{money(p.price)}</b>{!!p.discountPercent&&<small className="rounded-full bg-rose-100 px-2 py-1 text-[10px] text-rose-700">خصم {p.discountPercent}%</small>}</span>}
+

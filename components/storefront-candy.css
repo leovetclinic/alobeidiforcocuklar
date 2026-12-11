@@ -528,3 +528,6 @@
  .store-candy .customer-campaign-copy>p{min-height:0}
  .store-candy .customer-campaign-copy>p:empty{display:none}
 }
+
+/* Center landscape videos in the banner stage on phones. */
+@media(max-width:767px){.store-candy .campaign-stage .campaign-slide:has(video){align-items:center}}

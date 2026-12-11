@@ -30,7 +30,7 @@ export default function Banners(){
     if(!response.ok)throw Error(result.error||'تعذر الرفع');
     let posterUrl='';
     if(prepared?.poster){try{const posterBody=new FormData();posterBody.append('file',prepared.poster);const posterResponse=await fetch('/api/upload',{method:'POST',body:posterBody});if(posterResponse.ok)posterUrl=(await posterResponse.json()).url||'';}catch{}}
-    setDraft((d:any)=>video?{...d,imageUrl:posterUrl||d.imageUrl,style:{...d.style,mediaType:'video',videoUrl:result.url,imageAspect:aspect}}:{...d,imageUrl:result.url,style:{...d.style,mediaType:'image'}});
+    setDraft((d:any)=>video?{...d,title:d.title?.trim()||'جديدنا لصغيرك',imageUrl:posterUrl||d.imageUrl,style:{...d.style,mediaType:'video',videoUrl:result.url,imageAspect:aspect}}:{...d,imageUrl:result.url,style:{...d.style,mediaType:'image'}});
     setNotice(prepared?`تم تجهيز الفيديو كاملاً ${prepared.width} × ${prepared.height} — ${(prepared.file.size/1024/1024).toFixed(1)} ميكا بدل ${(original.size/1024/1024).toFixed(1)} ميكا. اضغط حفظ البنر.`:'تم تجهيز صورة البنر');
   }catch(error){setNotice(error instanceof Error?error.message:'تعذر الرفع، حاول مجدداً');}finally{uploadCount.current--;setUploading(false);}
  }

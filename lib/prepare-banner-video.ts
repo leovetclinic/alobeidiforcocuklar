@@ -16,8 +16,8 @@ export async function prepareBannerVideo(original:File,aspect:BannerAspect,onPro
   try{
     onProgress(0);
     await new Promise<void>((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('تعذر قراءة الفيديو، جرّب ملف فيديو آخر')),20000);video.onloadeddata=()=>{clearTimeout(timer);resolve();};video.onerror=()=>{clearTimeout(timer);reject(Error('ترميز هذا الفيديو لا يفتح بهذا المتصفح. جرّب نسخة MP4.'));};});
-    if(!video.videoWidth||!video.videoHeight||!Number.isFinite(video.duration)||video.duration<=0)throw Error('تعذر قراءة مدة أو أبعاد الفيديو');
-    const target=bannerVideoDimensions(aspect),duration=Math.min(video.duration,BANNER_VIDEO_SECONDS);
+    if(!video.videoWidth||!video.videoHeight||video.duration<=0)throw Error('تعذر قراءة مدة أو أبعاد الفيديو');
+    const target=bannerVideoDimensions(aspect),duration=Number.isFinite(video.duration)?Math.min(video.duration,BANNER_VIDEO_SECONDS):BANNER_VIDEO_SECONDS;
     // Avoid enlarging a low resolution source; use even dimensions for H.264.
     const scale=Math.min(1,video.videoWidth/target.width,video.videoHeight/target.height);
     canvas.width=Math.max(2,Math.floor(target.width*scale/2)*2);canvas.height=Math.max(2,Math.floor(target.height*scale/2)*2);

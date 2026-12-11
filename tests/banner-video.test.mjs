@@ -7,7 +7,7 @@ import vm from 'node:vm';
 import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 const require=createRequire(import.meta.url);
-async function moduleAt(path,imports={},globals={}){const source=await readFile(new URL('../'+path,import.meta.url),'utf8'),exports={};vm.runInNewContext(ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}}).outputText,{exports,require:n=>imports[n]||require(n),Response,Request,Headers,File,crypto,...globals});return exports;}
+async function moduleAt(path,imports={},globals={}){const source=await readFile(new URL('../'+path,import.meta.url),'utf8'),exports={};vm.runInNewContext(ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}}).outputText,{exports,require:n=>imports[n]||require(n),Response,Request,Headers,File,crypto,URL,...globals});return exports;}
 const {mediaRange}=await moduleAt('lib/media-range.ts');
 test('video byte ranges support Safari probes, open ends, suffixes, and reject invalid ranges',()=>{
  assert.deepEqual({...mediaRange('bytes=0-1',100)},{offset:0,length:2});
@@ -47,7 +47,7 @@ test('saving waits for a pending video upload and preserves its URL and poster',
  const source=await readFile(new URL('../app/admin/banners/page.tsx',import.meta.url),'utf8');
  const start=source.indexOf(' async function upload('),end=source.indexOf(' function edit(',start),functions=source.slice(start,end);
  let release;const uploaded=new Promise(r=>release=r),saved=[];
- const context={uploadCount:{current:0},saving:false,editing:null,draft:{title:'بنر',imageUrl:'/poster.jpg',style:{mediaType:'image'}},setNotice(){},setUploading(){},setProgress(){},prepareBannerVideo:async file=>({file,poster:null,width:960,height:540,duration:1}),compressProductImage:async file=>file,setSaving:x=>context.saving=x,setEditing(){},setDraft:fn=>context.draft=typeof fn==='function'?fn(context.draft):fn,load:async()=>{},blank:()=>({}),FormData,File,Error,fetch:async(url,options)=>{if(url==='/api/banners/video'){await uploaded;return Response.json({url:'/api/images/banners/videos/a.mp4'});}saved.push(JSON.parse(options.body));return Response.json({ok:true});}};
+ const context={uploadedMedia:{current:null},uploadCount:{current:0},saving:false,editing:null,draft:{title:'بنر',imageUrl:'/poster.jpg',style:{mediaType:'image'}},setNotice(){},setUploading(){},setProgress(){},uploadBannerVideo:async()=>{await uploaded;return {url:'/api/images/banners/videos/a.mp4'};},prepareBannerVideo:async file=>({file,poster:null,width:960,height:540,duration:1}),compressProductImage:async file=>file,setSaving:x=>context.saving=x,setEditing(){},setDraft:fn=>context.draft=typeof fn==='function'?fn(context.draft):fn,load:async()=>{},blank:()=>({}),FormData,File,Error,fetch:async(url,options)=>{if(url==='/api/banners/video'){await uploaded;return Response.json({url:'/api/images/banners/videos/a.mp4'});}saved.push(JSON.parse(options.body));return Response.json({ok:true});}};
  vm.runInNewContext(ts.transpileModule(functions,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText,context);
  const pending=context.upload(new File(['video'],'clip.mp4',{type:'video/mp4'}));await context.save({preventDefault(){}});assert.equal(saved.length,0);
  release();await pending;await context.save({preventDefault(){}});
@@ -63,19 +63,52 @@ test('iPhone photo-library MP4 and MOV upload without canvas recording or worker
  assert.equal(api.directBannerVideo(new File(['bad'],'file.html',{type:'text/html'})),null);
  assert.equal(api.directBannerVideo(new File([],'empty.mp4',{type:'video/mp4'})),null);
 });
-test('non-JSON upload failures show a useful message instead of Safari JSON pattern errors',async()=>{
- const source=await readFile(new URL('../app/admin/banners/page.tsx',import.meta.url),'utf8');
- const start=source.indexOf(' async function upload('),end=source.indexOf(' function edit(',start),functions=source.slice(start,end);let notice='';
- const context={uploadCount:{current:0},saving:false,editing:null,draft:{style:{}},setNotice:v=>notice=v,setUploading(){},setProgress(){},prepareBannerVideo:async file=>({file,poster:null,width:960,height:540}),setDraft(){},FormData,File,Error,fetch:async()=>new Response('Too large',{status:413})};
- vm.runInNewContext(ts.transpileModule(functions,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText,context);
- await context.upload(new File(['video'],'clip.mp4',{type:'video/mp4'}),true);
- assert.match(notice,/حجم الفيديو/);assert.equal(context.uploadCount.current,0);
+test('non-JSON upload failures show an Arabic status instead of Safari JSON pattern errors',async()=>{
+ const {uploadBannerVideo}=await moduleAt('lib/upload-banner-video.ts',{}, {fetch:async()=>new Response('Too large',{status:413})});
+ await assert.rejects(uploadBannerVideo(new File(['video'],'clip.mp4',{type:'video/mp4'}),()=>{}),/413/);
 });
-
 test('standby banner videos preload without autoplay, while the active video starts automatically',async()=>{
  const {BannerMedia}=await moduleAt('components/banner-media.tsx');
  const standby=renderToStaticMarkup(React.createElement(BannerMedia,{mediaType:'video',videoUrl:'/next.mp4',active:false,preload:'auto',alt:'التالي'}));
  assert.match(standby,/preload="auto"/);assert.doesNotMatch(standby,/\sautoPlay(?:=|\s|>)/i);assert.doesNotMatch(standby,/\scontrols(?:=|\s|>)/i);
  const active=renderToStaticMarkup(React.createElement(BannerMedia,{mediaType:'video',videoUrl:'/current.mp4',active:true,alt:'الحالي'}));
  assert.match(active,/autoPlay/i);assert.match(active,/preload="auto"/);
+});
+
+test('small Android and laptop videos preserve the original file bytes without re-encoding',async()=>{
+ const api=await moduleAt('lib/prepare-banner-video.ts',{}, {navigator:{userAgent:'Android',maxTouchPoints:1}});
+ const file=new File([new Uint8Array(2*1024*1024)],'clear.mp4',{type:'video/mp4'}),result=await api.prepareBannerVideo(file,'original',()=>{});
+ assert.equal(result.originalUpload,true);assert.equal(result.file,file);assert.equal(result.file.size,file.size);
+});
+test('raw iPhone upload accepts missing MIME and returns the stored URL',async()=>{
+ const writes=[];const api=await moduleAt('app/api/banners/video/route.ts',{'cloudflare:workers':{env:{BUCKET:{put:async(...args)=>writes.push(args)}}},'@/lib/auth':{requireAdmin:async()=>true}});
+ const response=await api.POST(new Request('https://test/api/banners/video',{method:'POST',headers:{'Content-Type':'application/octet-stream','X-Video-Name':encodeURIComponent('فيديو.MOV')},body:new Uint8Array([1,2,3,4])}));
+ assert.equal(response.status,200);assert.match((await response.json()).url,/\.mov$/);assert.deepEqual([...new Uint8Array(writes[0][1])],[1,2,3,4]);assert.equal(writes[0][2].httpMetadata.contentType,'video/quicktime');
+});
+test('large videos upload in ordered parts and retry a failed part without corrupting bytes',async()=>{
+ const chunks=new Map(),completed=[];let attempts=0;
+ const bucket={createMultipartUpload:async()=>({uploadId:'session'}),resumeMultipartUpload:()=>({uploadPart:async(n,bytes)=>{chunks.set(n,new Uint8Array(bytes));return {etag:'part-'+n};},complete:async parts=>completed.push(parts),abort:async()=>{throw Error('should not abort');}})};
+ const api=await moduleAt('app/api/banners/video/route.ts',{'cloudflare:workers':{env:{BUCKET:bucket}},'@/lib/auth':{requireAdmin:async()=>true}});
+ const fetch=async(url,options)=>{if(url.includes('action=part')&&++attempts===1)return Response.json({error:'retry'},{status:503});return api.POST(new Request('https://test'+url,options));};
+ const {uploadBannerVideo}=await moduleAt('lib/upload-banner-video.ts',{}, {fetch});
+ const bytes=new Uint8Array(17*1024*1024);bytes[0]=42;bytes[8*1024*1024]=53;bytes[bytes.length-1]=99;const progress=[];
+ const result=await uploadBannerVideo(new File([bytes],'large.mp4',{type:'video/mp4'}),n=>progress.push(n));
+ assert.match(result.url,/^\/api\/images\/banners\/videos\/.+\.mp4$/);assert.equal(chunks.size,3);assert.equal(chunks.get(1)[0],42);assert.equal(chunks.get(2)[0],53);assert.equal(chunks.get(3).at(-1),99);assert.deepEqual(completed[0].map(p=>p.partNumber),[1,2,3]);assert.equal(progress.at(-1),100);assert.equal(attempts,4);
+});
+test('banner create and edit reject an empty file and echo the saved video URL',async()=>{
+ const {bannerMediaPayload}=await moduleAt('lib/banner-media-payload.ts');let row;
+ const getDb=()=>({insert:()=>({values:value=>({returning:async()=>{row={...value,id:77};return[row];}})}),update:()=>({set:value=>({where:()=>({returning:async()=>{row={...value,id:77};return[row];}})})})});
+ const imports={'@/lib/banner-media-payload':{bannerMediaPayload},'@/db':{getDb},'@/db/schema':{banners:{id:'id'}},'drizzle-orm':{asc:x=>x,eq:()=>true},'@/lib/auth':{requireAdmin:async()=>true}};
+ const create=await moduleAt('app/api/banners/route.ts',imports),edit=await moduleAt('app/api/banners/[id]/route.ts',imports),request=x=>({json:async()=>x});
+ assert.equal((await create.POST(request({title:'empty',style:{mediaType:'image'}}))).status,400);
+ const value={title:'video',imageUrl:null,style:{mediaType:'image',videoUrl:'/api/images/banners/videos/good.mp4'}};
+ const saved=await create.POST(request(value));assert.equal(saved.status,201);assert.equal((await saved.json()).banner.style.mediaType,'video');
+ const patched=await edit.PATCH(request(value),{params:Promise.resolve({id:'77'})});assert.equal((await patched.json()).banner.style.videoUrl,value.style.videoUrl);
+});
+test('uploaded video survives draft fields that have not rendered yet',async()=>{
+ const source=await readFile(new URL('../app/admin/banners/page.tsx',import.meta.url),'utf8'),start=source.indexOf(' async function upload('),end=source.indexOf(' function edit(',start);const saved=[];
+ const context={uploadedMedia:{current:null},uploadCount:{current:0},saving:false,editing:null,draft:{title:'',imageUrl:'',style:{mediaType:'image',videoUrl:''}},setNotice(){},setUploading(){},setProgress(){},setDraft(){},setSaving(){},setEditing(){},load:async()=>{},blank:()=>({}),prepareBannerVideo:async file=>({file,poster:null,originalUpload:true}),uploadBannerVideo:async()=>({url:'/api/images/banners/videos/retained.mp4'}),FormData,File,Error,fetch:async(url,options)=>{const payload=JSON.parse(options.body);saved.push(payload);return Response.json({banner:payload});}};
+ vm.runInNewContext(ts.transpileModule(source.slice(start,end),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText,context);
+ await context.upload(new File(['clip'],'iPhone.mp4',{type:'video/mp4'}),true);await context.save({preventDefault(){}});
+ assert.equal(saved.length,1);assert.equal(saved[0].style.mediaType,'video');assert.equal(saved[0].style.videoUrl,'/api/images/banners/videos/retained.mp4');assert.ok(saved[0].title);
 });

@@ -26,6 +26,7 @@ import {
   Heart,
   Search,
   ShoppingBag,
+  ShoppingCart,
   MapPin,
   MessageCircle,
   Plus,
@@ -124,7 +125,7 @@ const defaultBottomNavItems:BottomNavItem[]=[{id:"home",label:"الرئيسية"
 const money = (n: number) => `${n.toLocaleString("en-US")} د.ع`;
 const governorates = ["بغداد","البصرة","نينوى","أربيل","السليمانية","دهوك","كركوك","الأنبار","صلاح الدين","ديالى","واسط","بابل","كربلاء","النجف","القادسية","المثنى","ذي قار","ميسان"];
 const sizeOptions = ["0-3 شهر","3-6 شهر","6-9 شهر","9-12 شهر","12-18 شهر","18-24 شهر","24-36 شهر"];
-function CustomerNavIcon({action}:{action:string}){const Icon=action==="home"?Home:action==="categories"||action==="category"?LayoutGrid:action==="cart"?ShoppingBag:action==="tracking"?Truck:Search;return <Icon size={23} strokeWidth={1.8}/>;}
+function CustomerNavIcon({action}:{action:string}){if(action==="cart")return <ShopIllustration kind="bag" size={30}/>;const Icon=action==="home"?Home:action==="categories"||action==="category"?LayoutGrid:action==="cart"?ShoppingBag:action==="tracking"?Truck:Search;return <Icon size={23} strokeWidth={1.8}/>;}
 function InstagramIcon(){return <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>}
 function FacebookIcon(){return <svg viewBox="0 0 24 24" width="25" height="25" fill="currentColor"><path d="M14 8h3V4h-3c-3.3 0-5 2-5 5v2H6v4h3v9h4v-9h3.5l.5-4h-4V9c0-.7.3-1 1-1Z"/></svg>}
 function ProductImage({
@@ -333,31 +334,23 @@ export default function Storefront() {
                 <Baby />
               </span>
             )}
-            <span className="customer-brand-name">{store.storeName || "العبيدي لأناقة طفلك"}{candy&&<small>حكاية أناقة تبدأ من هنا ✧</small>}</span>
+            <span className="customer-brand-name">{store.storeName || "العبيدي لأناقة طفلك"}{candy&&<small>ملابس ومستلزمات الأطفال</small>}</span>
           </a>
-          <nav className="hidden gap-6 font-bold md:flex">
-            <button onClick={home}>الرئيسية</button>
+          <nav className="customer-desktop-nav hidden gap-6 font-bold md:flex">
+            <button onClick={home}>{candy&&<Home size={18}/>}الرئيسية</button>
             <button
               onClick={() =>
                 scrollToSection("categories", 0)
               }
             >
-              الأقسام
+              {candy&&<LayoutGrid size={18}/>}الأقسام
             </button>
-            <button onClick={() => go("offers")}>العروض</button>
-            <button onClick={() => scrollToSection("track-order")}>تتبع الطلب</button>
-            {sizeGuideRows.length>0&&<button onClick={()=>setSizeGuideOpen(true)}>دليل المقاسات</button>}
+            <button onClick={() => go("offers")}>{candy&&<Tags size={18}/>}العروض</button>
+            <button onClick={() => scrollToSection("track-order")}>{candy&&<Truck size={18}/>}تتبع الطلب</button>
+            {sizeGuideRows.length>0&&<button onClick={()=>setSizeGuideOpen(true)}>{candy&&<Ruler size={18}/>}دليل المقاسات</button>}
           </nav>
           <div className="flex gap-4">
-            {candy?<span className="customer-header-spark" aria-hidden="true"><Sparkles size={20}/></span>:<Heart />}
-            <a href="#cart" className={`relative transition-transform ${cartPulse?"scale-125 animate-bounce text-[#d58fa7]":""}`}>
-              <ShoppingBag />
-              {cart.length > 0 && (
-                <b className="absolute -left-2 -top-2 grid size-5 place-items-center rounded-full bg-[#cf858e] text-xs text-white">
-                  {cart.length}
-                </b>
-              )}
-            </a>
+            {candy?<a href="#cart" onClick={e=>{e.preventDefault();scrollToSection("cart",0);}} aria-label={`سلة التسوق، ${cart.reduce((n,item)=>n+item.qty,0)} قطعة`} className={`customer-header-cart ${cartPulse?'cart-added':''}`}><ShoppingCart size={23}/><span>السلة</span>{cart.length>0&&<b>{cart.reduce((n,item)=>n+item.qty,0)}</b>}</a>:<><Heart/><a href="#cart" className="relative"><ShoppingBag/>{cart.length>0&&<b className="absolute -left-2 -top-2 grid size-5 place-items-center rounded-full bg-[#cf858e] text-xs text-white">{cart.length}</b>}</a></>}
           </div>
         </div>
         <div className="customer-search relative mx-auto max-w-7xl px-4 pb-3">
@@ -424,10 +417,7 @@ export default function Storefront() {
             <button onClick={()=>go("offers")}><span><Tags size={25}/></span><b>عروض حلوة</b><ArrowLeft size={14}/></button>
             {sizeGuideRows.length>0&&<button onClick={()=>setSizeGuideOpen(true)}><span><Ruler size={25}/></span><b>دليل المقاسات</b><ArrowLeft size={14}/></button>}
           </div>
-          <div className="customer-delivery-strip">
-            <div><span><Truck size={23}/></span><p><b>توصيل لكل العراق</b><small>بغداد {money(+(store.baghdadDeliveryFee||5000))} · المحافظات {money(+(store.provinceDeliveryFee||6000))}</small></p></div>
-            <div><span><Clock3 size={23}/></span><p><b>طلبك يوصل لبابك</b><small>خلال 12–48 ساعة · تابع طلبك بكل سهولة</small></p><button onClick={()=>scrollToSection("track-order",0)}>تتبع الطلب</button></div>
-          </div>
+          <div className="customer-delivery-ribbon"><Truck size={21}/><div><b>توصيل لكل العراق <span>خلال 12–48 ساعة</span></b><small>بغداد {money(+(store.baghdadDeliveryFee||5000))} · المحافظات {money(+(store.provinceDeliveryFee||6000))}</small></div><button onClick={()=>scrollToSection("track-order",0)}>تتبع طلبك</button></div>
         </section>}
 
         {!candy&&<section className="mx-auto max-w-7xl px-4 py-12 text-center">
@@ -751,7 +741,7 @@ export default function Storefront() {
               <a href={store.facebook} aria-label="Facebook"><FacebookIcon /></a>
               <a href={store.maps} aria-label="موقعنا على الخريطة"><MapPin /></a>
             </div>
-            {payments.length>0&&<div className="mt-5"><b className="text-sm">{store.paymentMethodsTitle||"طرق الدفع المتوفرة"}</b><p className="mt-1 text-xs text-white/65">{store.paymentMethodsSubtitle||"للاستفسار عن الدفع عبر WhatsApp"}</p><div className="mt-3 flex flex-wrap gap-2">{payments.map(method=>{
+            {payments.length>0&&<div className="mt-5"><b className="text-sm">{store.paymentMethodsTitle||"طرق الدفع المتوفرة"}</b><p className="mt-1 text-xs text-white/65">{store.paymentMethodsSubtitle||"للاستفسار عن الدفع عبر WhatsApp"}</p><div className="customer-payment-options mt-3 flex flex-wrap gap-2">{payments.map(method=>{
               const whatsapp=(store.whatsapp||"9647905068803").replace(/\D/g,"");
               const href=method.actionType==='whatsapp'?`https://wa.me/${whatsapp}?text=${encodeURIComponent(method.whatsappMessage||`مرحباً، أريد معرفة تفاصيل الدفع عن طريق ${method.name}.`)}`:method.actionType==='direct'&&method.directUrl?method.directUrl:undefined;
               const content=method.logoUrl?<img src={method.logoUrl} alt={method.name} className="h-9 w-16 object-contain"/>:<span className={`payment-brand ${method.name.toLowerCase().includes('zain')?'zain':'card'}`}>{method.name}</span>;
@@ -762,9 +752,9 @@ export default function Storefront() {
         <p className="mx-auto mt-8 max-w-7xl border-t border-white/15 pt-5 text-center text-sm text-white/75">{store.copyright||"© جميع الحقوق محفوظة للعبيدي لأناقة طفلك 2026."}</p>
       </footer>
       {!detail&&<nav aria-label="التنقل السريع" className="customer-bottom-nav fixed inset-x-0 bottom-0 z-[70] grid rounded-t-[2rem] border-t border-[#eadfd2] bg-[#f1e6dc]/95 px-2 pb-[max(.5rem,env(safe-area-inset-bottom))] pt-2 text-[#65585b] shadow-[0_-8px_30px_rgba(70,55,48,.12)] backdrop-blur md:hidden" style={{gridTemplateColumns:`repeat(${Math.max(1,bottomNavItems.length)},minmax(0,1fr))`}}>
-        {bottomNavItems.map(item=><button key={item.id} onClick={()=>useBottomItem(item)} className={`relative grid place-items-center gap-1 rounded-2xl px-1 py-2 text-[11px] font-black transition-colors duration-200 ${bottomActive===item.id?"bg-white/65 text-[#b56d86]":"text-[#65585b]"}`}><span className="text-[23px] leading-none">{candy?<CustomerNavIcon action={item.action}/>:item.icon||"•"}</span><span className="max-w-full truncate">{item.label}</span>{item.action==="cart"&&cart.length>0&&<b className="absolute left-2 top-1 grid size-5 place-items-center rounded-full bg-[#cf858e] text-[10px] text-white">{cart.length}</b>}</button>)}
+        {bottomNavItems.map(item=><button key={item.id} onClick={()=>useBottomItem(item)} className={`${candy&&item.action==="cart"?"customer-cart-nav":""} relative grid place-items-center gap-1 rounded-2xl px-1 py-2 text-[11px] font-black transition-colors duration-200 ${bottomActive===item.id?"bg-white/65 text-[#b56d86]":"text-[#65585b]"}`}><span className="text-[23px] leading-none">{candy?<CustomerNavIcon action={item.action}/>:item.icon||"•"}</span><span className="max-w-full truncate">{item.label}</span>{item.action==="cart"&&cart.length>0&&<b className="absolute left-2 top-1 grid size-5 place-items-center rounded-full bg-[#cf858e] text-[10px] text-white">{candy?cart.reduce((n,item)=>n+item.qty,0):cart.length}</b>}</button>)}
       </nav>}
-      {!detail&&<a
+      {!detail&&!purchaseFocused&&<a
         className="fixed bottom-24 left-4 z-[75] grid size-14 place-items-center rounded-full bg-[#25d366] text-white shadow-lg md:bottom-5"
         href={`https://wa.me/${store.whatsapp || "9647905068803"}`}
       >
@@ -1011,10 +1001,10 @@ function Checkout({
   if(candy)return <aside className="customer-checkout">
     <div className="customer-panel-heading"><span className="customer-panel-icon"><NotebookPen size={25}/></span><div><small>خطوة صغيرة وتكتمل الفرحة</small><h3>إكمال الطلب</h3></div></div>
     <div className="customer-checkout-fields">
-      {([["name","الاسم الكامل",UserRound],["phone","رقم الهاتف",Phone],["address","المنطقة والعنوان",MapPin],["landmark","أقرب نقطة دالة (اختياري)",MapPin],["notes","ملاحظات (اختياري)",NotebookPen]] as const).map(([key,label,Icon])=><label key={key} className={key==="address"||key==="notes"||key==="landmark"?"full-field":""}><span><Icon size={15}/>{label}</span><input value={f[key]} type={key==="phone"?"tel":"text"} inputMode={key==="phone"?"tel":"text"} dir={key==="phone"?"ltr":undefined} onChange={e=>setF({...f,[key]:e.target.value})} className="input" placeholder={key==="phone"?"07xx xxx xxxx":label}/></label>)}
-      <label className="full-field customer-governorate"><span><Truck size={15}/> المحافظة والتوصيل</span><select value={f.governorate} onChange={e=>setF({...f,governorate:e.target.value})} className="input"><option value="">اختر المحافظة</option>{governorates.map(g=><option key={g}>{g}</option>)}</select></label>
+      {([["name","الاسم الكامل",UserRound],["phone","رقم الهاتف",Phone],["address","المنطقة والعنوان",MapPin]] as const).map(([key,label,Icon])=><label key={key} className=""><span><Icon size={15}/>{label}</span><input value={f[key]} type={key==="phone"?"tel":"text"} inputMode={key==="phone"?"tel":"text"} dir={key==="phone"?"ltr":undefined} onChange={e=>setF({...f,[key]:e.target.value})} className="input" placeholder={key==="phone"?"07xx xxx xxxx":label}/></label>)}
+      <label className="customer-governorate"><span><Truck size={15}/> المحافظة والتوصيل</span><select value={f.governorate} onChange={e=>setF({...f,governorate:e.target.value})} className="input"><option value="">اختر المحافظة</option>{governorates.map(g=><option key={g}>{g}</option>)}</select></label>
     </div>
-    <div className="customer-shipping-note"><span><Truck size={22}/></span><div><b>{f.governorate?`التوصيل إلى ${f.governorate}`:"توصيل لكل محافظات العراق"}</b><small><Clock3 size={13}/> يصل خلال 12–48 ساعة</small></div><strong>{f.governorate?money(delivery):"حسب المحافظة"}</strong></div>
+    <details className="customer-optional-fields"><summary><NotebookPen size={15}/> نقطة دالة أو ملاحظة (اختياري)</summary><div>{([["landmark","أقرب نقطة دالة"],["notes","ملاحظات الطلب"]] as const).map(([key,label])=><label key={key}><span>{label}</span><input className="input" value={f[key]} onChange={e=>setF({...f,[key]:e.target.value})} placeholder={label}/></label>)}</div></details>
     <div className="customer-order-totals"><div><span>المنتجات ({cart.reduce((n,item)=>n+item.qty,0)} قطعة)</span><b>{money(total)}</b></div><div><span>أجرة التوصيل</span><b>{f.governorate?money(delivery):"اختر المحافظة"}</b></div><div className="customer-grand-total"><span><CreditCard size={18}/> المجموع الكلي</span><strong>{money(grandTotal)}</strong></div></div>
     {store.shippingTerms&&<details className="customer-shipping-terms"><summary><PackageCheck size={17}/> شروط التوصيل والاستبدال</summary><p>{store.shippingTerms}</p></details>}
     {error&&<p role="alert" className="customer-panel-error">{error}</p>}
@@ -1078,7 +1068,7 @@ function ModernCampaign({banner:current,style:s,count,index,onChange,store,produ
         <h1>{current?.title||store.storeName||'العبيدي لأناقة طفلك'}</h1>
         {current?.subtitle&&<p>{current.subtitle}</p>}
         <div className="customer-campaign-actions"><a href={current?.buttonLink||'#products'} className="customer-primary"><ShoppingBag size={18}/>{current?.buttonText||'تسوق المنتجات'}</a>{s.secondButtonText&&<a href={s.secondButtonLink||'#categories'} className="customer-secondary"><LayoutGrid size={17}/>{s.secondButtonText}</a>}</div>
-        {s.showStats&&<div className="customer-campaign-stats">{[[s.stat1Value,s.stat1Label,Clock3],[s.stat2Value==='تلقائي'?`${productCount}+`:s.stat2Value,s.stat2Label,ShoppingBag],[s.stat3Value==='تلقائي'?money(+(store.baghdadDeliveryFee||5000)):s.stat3Value,s.stat3Label,Truck]].map(([value,label,Icon],i)=>{const I=Icon as typeof Truck;return <div key={i}><I size={19}/><span><b>{value as string}</b><small>{label as string}</small></span></div>})}</div>}
+        {s.showStats&&<div className="customer-campaign-stats">{[[s.stat1Value,s.stat1Label,Clock3],[s.stat2Value==='تلقائي'?`${productCount}+`:s.stat2Value,s.stat2Label,ShoppingBag],[s.stat3Value==='تلقائي'?money(+(store.baghdadDeliveryFee||5000)):s.stat3Value,s.stat3Label,Truck]].filter(([,label])=>!/توصيل|شحن|ساعة/.test(String(label))).map(([value,label,Icon],i)=>{const I=Icon as typeof Truck;return <div key={i}><I size={19}/><span><b>{value as string}</b><small>{label as string}</small></span></div>})}</div>}
       </div>
       {hasMedia&&<div key={`campaign-media-${index}`} className="customer-campaign-media"><BannerMedia imageUrl={current?.imageUrl} videoUrl={s.videoUrl} mediaType={s.mediaType} alt={current?.title||'بنر المتجر'} className={`campaign-visual campaign-${s.imageAspect}`}/><span className="campaign-media-spark" aria-hidden="true">✧</span></div>}
     </div>

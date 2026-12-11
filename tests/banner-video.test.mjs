@@ -7,7 +7,7 @@ import vm from 'node:vm';
 import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 const require=createRequire(import.meta.url);
-async function moduleAt(path,imports={}){const source=await readFile(new URL('../'+path,import.meta.url),'utf8'),exports={};vm.runInNewContext(ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}}).outputText,{exports,require:n=>imports[n]||require(n),Response,Request,Headers,File,crypto});return exports;}
+async function moduleAt(path,imports={},globals={}){const source=await readFile(new URL('../'+path,import.meta.url),'utf8'),exports={};vm.runInNewContext(ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}}).outputText,{exports,require:n=>imports[n]||require(n),Response,Request,Headers,File,crypto,...globals});return exports;}
 const {mediaRange}=await moduleAt('lib/media-range.ts');
 test('video byte ranges support Safari probes, open ends, suffixes, and reject invalid ranges',()=>{
  assert.deepEqual({...mediaRange('bytes=0-1',100)},{offset:0,length:2});
@@ -52,4 +52,22 @@ test('saving waits for a pending video upload and preserves its URL and poster',
  const pending=context.upload(new File(['video'],'clip.mp4',{type:'video/mp4'}));await context.save({preventDefault(){}});assert.equal(saved.length,0);
  release();await pending;await context.save({preventDefault(){}});
  assert.equal(saved.length,1);assert.equal(saved[0].style.mediaType,'video');assert.equal(saved[0].style.videoUrl,'/api/images/banners/videos/a.mp4');assert.equal(saved[0].imageUrl,'/poster.jpg');
+});
+
+test('iPhone photo-library MP4 and MOV upload without canvas recording or worker conversion',async()=>{
+ const api=await moduleAt('lib/prepare-banner-video.ts',{}, {navigator:{userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_4 like Mac OS X)',maxTouchPoints:5}});
+ for(const file of [new File(['iphone-movie'],'IMG_1.MOV',{type:'video/quicktime'}),new File(['iphone-movie'],'IMG_2.mp4',{type:''})]){
+  const progress=[];const prepared=await api.prepareBannerVideo(file,'original',n=>progress.push(n));
+  assert.equal(prepared.originalUpload,true);assert.equal(await prepared.file.text(),'iphone-movie');assert.equal(prepared.file.size,file.size);assert.equal(progress.at(-1),100);assert.ok(['video/mp4','video/quicktime'].includes(prepared.file.type));
+ }
+ assert.equal(api.directBannerVideo(new File(['bad'],'file.html',{type:'text/html'})),null);
+ assert.equal(api.directBannerVideo(new File([],'empty.mp4',{type:'video/mp4'})),null);
+});
+test('non-JSON upload failures show a useful message instead of Safari JSON pattern errors',async()=>{
+ const source=await readFile(new URL('../app/admin/banners/page.tsx',import.meta.url),'utf8');
+ const start=source.indexOf(' async function upload('),end=source.indexOf(' function edit(',start),functions=source.slice(start,end);let notice='';
+ const context={uploadCount:{current:0},saving:false,editing:null,draft:{style:{}},setNotice:v=>notice=v,setUploading(){},setProgress(){},prepareBannerVideo:async file=>({file,poster:null,width:960,height:540}),setDraft(){},FormData,File,Error,fetch:async()=>new Response('Too large',{status:413})};
+ vm.runInNewContext(ts.transpileModule(functions,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText,context);
+ await context.upload(new File(['video'],'clip.mp4',{type:'video/mp4'}),true);
+ assert.match(notice,/حجم الفيديو/);assert.equal(context.uploadCount.current,0);
 });

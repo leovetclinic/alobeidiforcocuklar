@@ -1,0 +1,21 @@
+.admin-access{position:relative;isolation:isolate;display:grid;place-items:center;min-height:100svh;padding:30px 18px;overflow:hidden;background:radial-gradient(ellipse at 15% 15%,#eddcfb,transparent 50%),radial-gradient(ellipse at 90% 85%,#fddcea,transparent 50%),#fff7fc;color:#603359}
+.admin-access-card{position:relative;z-index:1;width:100%;max-width:410px;padding:26px 30px;border:2px solid white;border-radius:30px;background:linear-gradient(145deg,#fffffff2,#fff6fcf5);box-shadow:0 18px 60px #975d9f20;animation:access-appear .4s ease-out}
+.access-store-link{display:flex;align-items:center;gap:6px;width:fit-content;margin-bottom:15px;font-size:12px;color:#9b659e;text-decoration:none}
+.access-brand-mark{display:grid;place-items:center;width:88px;height:88px;margin:0 auto 12px;border:4px solid white;border-radius:50%;background:linear-gradient(140deg,#f5dded,#ebe1fa);box-shadow:0 5px 18px #c18bbe30;color:#b278b4}
+.access-brand-mark img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.access-eyebrow{display:block;text-align:center;font-size:13px;color:#ad7ba5;font-weight:bold}
+.admin-access-card h1{margin:9px 0 5px;text-align:center;font-size:26px;line-height:1.6;font-weight:900;color:#603359}
+.access-intro{text-align:center;font-size:13px;line-height:1.9;color:#9a7c92;margin-bottom:21px}
+.admin-access-card label{display:block;font-size:13px;font-weight:bold;color:#815775;margin:14px 0 6px}
+.admin-access-card .input{display:block;width:100%;margin:0;padding:11px 13px;min-height:46px;font-size:16px;border:1px solid #e8d9e9;border-radius:14px;background:white;color:#603359;outline:none}
+.admin-access-card .input:focus{border-color:#b67bbd;box-shadow:0 0 0 3px #eeddF580}
+.admin-access-card .input::placeholder{font-size:13px;color:#bba3b4}
+.access-submit{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:47px;margin-top:23px;border:1px solid white;border-radius:15px;background:linear-gradient(115deg,#c285c8,#9e57b4);box-shadow:0 6px 15px #ac69b92a;color:white;font-size:15px;font-weight:800;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.access-submit:hover{transform:translateY(-2px);box-shadow:0 8px 20px #ac69b940}.access-submit:active{transform:translateY(0)}
+.access-caption{display:block;margin-top:18px;text-align:center;font-size:11px;line-height:1.7;color:#a88b9e}
+.access-error{padding:9px 12px;margin-top:12px;border:1px solid #f5d2e1;border-radius:12px;background:#fff0f5;color:#b64570;font-size:13px}
+.access-decoration{position:absolute;z-index:0;width:190px;opacity:.4;pointer-events:none;animation:access-float 7s ease-in-out infinite}
+.access-decoration-one{top:10%;right:8%;transform:rotate(12deg)}.access-decoration-two{bottom:8%;left:8%;animation-delay:-3s}.access-decoration svg{width:100%;height:auto}
+@keyframes access-float{50%{translate:0 -15px;rotate:5deg}}@keyframes access-appear{from{opacity:0;translate:0 12px}to{opacity:1;translate:0 0}}
+@media(max-width:600px){.admin-access{padding:22px 16px}.admin-access-card{padding:20px 22px;border-radius:26px}.access-decoration{width:100px;opacity:.24}.access-decoration-one{right:-20px;top:5%}.access-decoration-two{left:-15px;bottom:4%}.admin-access-card h1{font-size:24px}.access-brand-mark{width:76px;height:76px}.access-intro{margin-bottom:16px}}
+@media(prefers-reduced-motion:reduce){.access-decoration,.admin-access-card{animation:none}}

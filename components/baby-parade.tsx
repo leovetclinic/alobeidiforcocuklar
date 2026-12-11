@@ -7,7 +7,7 @@ export function BabyToy({kind}:{kind:string}) {
   if(kind==="dress"||kind==="bag")return <ShopIllustration kind={kind} size={100}/>;
   return <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
     <ellipse cx="50" cy="90" rx="30" ry="5" fill="#a77eb4" opacity=".13"/>
-    {kind==="teddy"?<>
+    {kind==="rattle"?<><circle cx="50" cy="32" r="24" fill="#d9bbf3" stroke="#b38bd3" strokeWidth="2"/><circle cx="50" cy="32" r="17" fill="#fff5fd"/><path d="m48 20 4 7 8 1-6 6 1 8-7-4-7 4 2-8-6-6 8-1Z" fill="#efbf68"/><rect x="43" y="54" width="14" height="29" rx="6" fill="#efa8c8"/><path d="M44 62h12m-12 8h12" stroke="#fff1f8" strokeWidth="3"/></>:kind==="ball"?<><circle cx="50" cy="50" r="35" fill="#fff0bd"/><path d="M50 15Q13 50 50 85Q87 50 50 15" fill="#eaa7c8"/><path d="M17 39Q50 58 83 39M17 63Q50 42 83 63" stroke="#bfa4e3" strokeWidth="8"/><path d="M31 29q6-6 11-6" stroke="white" strokeWidth="4" strokeLinecap="round"/></>:kind==="boot"?<><path d="M30 15H62V52Q85 48 88 68Q88 85 66 85H22Q10 83 12 68L26 43Z" fill="#c7e9e3" stroke="#9dccc4" strokeWidth="2"/><path d="M26 15h38v17H25Z" fill="#b3a0d8"/><path d="M33 22H57M35 63h16m-16 8h16" stroke="#f8f4ff" strokeWidth="3" strokeLinecap="round"/><path d="M15 77Q49 84 85 77" stroke="white" strokeWidth="4"/></>:kind==="teddy"?<>
       <circle cx="28" cy="24" r="13" fill="#cb925d"/><circle cx="72" cy="24" r="13" fill="#cb925d"/>
       <circle cx="28" cy="24" r="7" fill="#f2c69e"/><circle cx="72" cy="24" r="7" fill="#f2c69e"/>
       <ellipse cx="50" cy="65" rx="26" ry="25" fill="#dda46c"/><ellipse cx="50" cy="67" rx="16" ry="18" fill="#ffe2be"/>
@@ -34,7 +34,7 @@ export function BabyToy({kind}:{kind:string}) {
 }
 
 const toys=["teddy","dress","stroller","bottle","bag","dress","teddy","stroller"];
-export function BabyParade() {
+export function BabyParade({variant="line"}:{variant?:"line"|"corners"}) {
   const ref=useRef<HTMLDivElement>(null);
   const [visible,setVisible]=useState(true),[held,setHeld]=useState(false);
   useEffect(()=>{
@@ -42,8 +42,13 @@ export function BabyParade() {
     const observer=new IntersectionObserver(([entry])=>setVisible(entry.isIntersecting));observer.observe(element);
     const change=()=>{const rect=element.getBoundingClientRect();setVisible(!document.hidden&&rect.bottom>0&&rect.top<window.innerHeight);};
     document.addEventListener("visibilitychange",change);
-    return()=>{observer.disconnect();document.removeEventListener("visibilitychange",change);};
-  },[]);
+    const parent=variant==='corners'?element.parentElement:null;
+    const hold=()=>setHeld(true),release=()=>setHeld(false);
+    const enter=(e:PointerEvent)=>{if(e.pointerType==='mouse')setHeld(true);};
+    parent?.addEventListener('pointerenter',enter);parent?.addEventListener('pointerleave',release);parent?.addEventListener('pointerdown',hold);parent?.addEventListener('pointerup',release);parent?.addEventListener('pointercancel',release);
+    return()=>{observer.disconnect();document.removeEventListener("visibilitychange",change);parent?.removeEventListener('pointerenter',enter);parent?.removeEventListener('pointerleave',release);parent?.removeEventListener('pointerdown',hold);parent?.removeEventListener('pointerup',release);parent?.removeEventListener('pointercancel',release);};
+  },[variant]);
+  if(variant==='corners')return <div ref={ref} className="baby-parade-corners" data-paused={!visible||held} aria-hidden="true">{['teddy','dress','bottle','rattle','stroller','ball','bag','boot','dress','rattle','teddy','ball','boot','bottle','bag','stroller'].map((kind,i)=><span className={`baby-corner-item corner-${i}`} style={{'--toy-delay':`${i*-.8}s`,'--toy-turn':`${i%2?-9:9}deg` } as React.CSSProperties} key={i}><BabyToy kind={kind}/></span>)}</div>;
   return <div ref={ref} className="baby-parade" data-paused={!visible||held} aria-label="أغراض أطفال متحركة، تتوقف عند اللمس أو مرور الماوس"
     onPointerDown={()=>setHeld(true)} onPointerUp={()=>setHeld(false)} onPointerCancel={()=>setHeld(false)} onPointerLeave={()=>setHeld(false)}>
     <div className="baby-parade-track" aria-hidden="true">

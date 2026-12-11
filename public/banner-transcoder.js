@@ -12,7 +12,7 @@ self.onmessage=async({data:{file,aspect}})=>{
   core.FS.writeFile(input,new Uint8Array(await file.arrayBuffer()));
   const [width,height]=aspect==='portrait'?[576,720]:aspect==='square'?[720,720]:[960,540];
   const filter=`scale=${width}:${height}:force_original_aspect_ratio=increase,crop=${width}:${height},setsar=1,fps=24`;
-  core.exec('-i',input,'-t','30','-an','-vf',filter,'-c:v','libx264','-preset','ultrafast','-crf','27','-pix_fmt','yuv420p','-movflags','+faststart','output.mp4');
+  core.exec('-i',input,'-t','30','-an','-vf',filter,'-c:v','libx264','-preset','ultrafast','-crf','27','-maxrate','1400k','-bufsize','2800k','-pix_fmt','yuv420p','-movflags','+faststart','output.mp4');
   if(core.ret!==0)throw Error('decode');
   core.exec('-i','output.mp4','-frames:v','1','-q:v','4','poster.jpg');
   if(core.ret!==0)throw Error('poster');

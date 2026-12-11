@@ -62,11 +62,9 @@ async function prepareNativeVideo(original:File,aspect:BannerAspect,onProgress:(
 
 /** The heavier codec converter is loaded only in admin after native decoding fails. */
 export async function prepareBannerVideo(original:File,aspect:BannerAspect,onProgress:(percent:number)=>void){
-  // iOS photo-library files can be uploaded directly. Avoid fragile canvas recording
-  // for an already compatible MP4/MOV; larger files still use preparation.
+  // Preserve already-compatible video bytes on every device, including large files.
   const direct=directBannerVideo(original);
-  const ios=typeof navigator!=='undefined'&&(/iPad|iPhone|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1));
-  if(ios&&direct){onProgress(100);return {file:direct,poster:null,width:0,height:0,duration:0,originalUpload:true};}
+  if(direct){onProgress(100);return {file:direct,poster:null,width:0,height:0,duration:0,originalUpload:true};}
   try{return {...await prepareNativeVideo(original,aspect,onProgress),originalUpload:false};}
   catch{
     try{return {...await prepareConvertedVideo(original,aspect,onProgress),originalUpload:false};}
@@ -91,8 +89,8 @@ function prepareConvertedVideo(original:File,aspect:BannerAspect,onProgress:(per
 
 /** Normalize photo-library MIME values without reading/copying the file bytes. */
 export function directBannerVideo(file:File){
- if(file.size<1||file.size>30*1024*1024)return null;
+ if(file.size<1)return null;
  const mime=file.type.split(';')[0].trim().toLowerCase();
- const type=mime==='video/mp4'||mime==='video/quicktime'?mime:/\.(mp4|m4v)$/i.test(file.name)?'video/mp4':/\.mov$/i.test(file.name)?'video/quicktime':null;
- return type?new File([file],file.name,{type}):null;
+ const type=mime==='video/mp4'||mime==='video/quicktime'||mime==='video/webm'?mime:mime==='video/x-m4v'?'video/mp4':/\.(mp4|m4v)$/i.test(file.name)?'video/mp4':/\.mov$/i.test(file.name)?'video/quicktime':/\.webm$/i.test(file.name)?'video/webm':null;
+ return type?(file.type===type?file:new File([file],file.name,{type})):null;
 }

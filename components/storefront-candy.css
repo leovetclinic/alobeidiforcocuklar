@@ -502,3 +502,20 @@
  .store-candy .campaign-no-media .customer-campaign-grid{grid-template-columns:1fr}
 }
 @media(max-width:767px){.store-candy .customer-campaign .campaign-visual{max-height:clamp(220px,46svh,350px)!important}}
+
+/* A stable stage avoids page jumps; adjacent slides stay warm for fading. */
+.store-candy .customer-campaign{touch-action:pan-y;overflow-anchor:none}
+.store-candy .customer-campaign-media.campaign-stage{position:relative;width:100%;height:600px;max-width:100%;margin:0;border:0;box-shadow:none;background:transparent;overflow:hidden;isolation:isolate}
+.store-candy .campaign-stage .campaign-slide{position:absolute;inset:0;display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity 260ms ease;z-index:0}
+.store-candy .campaign-stage .campaign-slide.is-active{opacity:1;pointer-events:auto;z-index:1}
+.store-candy .customer-campaign .campaign-stage .campaign-visual{display:block;width:auto!important;height:auto!important;max-width:100%;max-height:600px!important;object-fit:contain;border:2px solid white;border-radius:20px;box-sizing:border-box}
+.store-candy .customer-campaign-copy h1{min-height:2.9em}
+.store-candy .customer-campaign-copy>p{min-height:3.3em}
+.store-candy .campaign-no-media .campaign-stage{display:none}
+@media(max-width:767px){
+ .store-candy .customer-campaign-media.campaign-stage{height:clamp(240px,49svh,375px)}
+ .store-candy .customer-campaign .campaign-stage .campaign-visual{max-height:clamp(240px,49svh,375px)!important}
+ .store-candy .customer-campaign-copy h1{min-height:2.9em}
+ .store-candy .customer-campaign-copy>p{min-height:3.3em}
+}
+@media(prefers-reduced-motion:reduce){.store-candy .campaign-stage .campaign-slide{transition:none}}

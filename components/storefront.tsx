@@ -322,7 +322,7 @@ export default function Storefront() {
       <header data-store-header className="customer-header sticky top-0 z-40 border-b border-[#f0dce4] bg-[#fff9fb]/95 backdrop-blur">
         <div className="customer-header-row mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
           <button type="button" aria-label="فتح القائمة" aria-expanded={mobileMenuOpen} onClick={()=>setMobileMenuOpen(true)} className="grid size-11 place-items-center rounded-2xl border border-[#eadfd2] bg-white shadow-sm md:hidden"><Menu size={27}/></button>
-          <a href="#home" className="flex items-center gap-2 font-black">
+          <a href="#home" className="customer-brand flex items-center gap-2 font-black">
             {store.logo ? (
               <img
                 src={store.logo}
@@ -775,7 +775,7 @@ export default function Storefront() {
       {sizeGuideOpen&&<div className="fixed inset-0 z-[110] grid place-items-center bg-[#3c3035]/65 p-3" onClick={()=>setSizeGuideOpen(false)}>
         <section role="dialog" aria-modal="true" aria-label="دليل المقاسات" onClick={e=>e.stopPropagation()} className={`${candy?"customer-size-guide":""} size-guide-modal max-h-[92vh] w-full max-w-5xl overflow-hidden rounded-[2rem] bg-white shadow-2xl`}>
           <div className="relative bg-gradient-to-l from-[#f8dce6] to-[#dff0f8] p-5 md:p-7"><button onClick={()=>setSizeGuideOpen(false)} className="absolute left-4 top-4 grid size-10 place-items-center rounded-full bg-white shadow" aria-label="إغلاق"><X/></button><p className="font-bold text-[#b3797f]">{store.storeName||"العبيدي لأناقة طفلك"}</p><h2 className="mt-1 text-3xl font-black">دليل المقاسات</h2><p className="mt-2">استخدم هذا الدليل لاختيار المقاس المناسب لطفلك حسب العمر والوزن.</p><p className="mt-3 rounded-2xl bg-white/70 p-3 text-sm font-bold">المقاسات تقريبية وقد تختلف حسب الشركة المصنعة. إذا كنت غير متأكد، اختر المقاس الأكبر.</p></div>
-          <div className="max-h-[55vh] overflow-auto"><table className="w-full min-w-[620px] border-collapse text-right"><thead className="sticky top-0 bg-[#fff9fb]"><tr><th className="p-4">المقاس</th><th className="p-4">الفئة العمرية</th><th className="p-4">الوزن التقريبي</th></tr></thead><tbody>{sizeGuideRows.map((row,i)=><tr key={`${row[0]}-${i}`} className="border-t transition hover:bg-[#fff9fb]"><td className="p-4 font-black text-[#b56d86]">{row[0]}</td><td className="p-4">{row[1]||"-"}</td><td className="p-4">{row[2]||"-"}</td></tr>)}</tbody></table></div>
+          <div className="customer-size-table max-h-[55vh] overflow-auto"><table className="w-full border-collapse text-right"><thead className="sticky top-0 bg-[#fff9fb]"><tr><th className="p-4">المقاس</th><th className="p-4">الفئة العمرية</th><th className="p-4">الوزن التقريبي</th></tr></thead><tbody>{sizeGuideRows.map((row,i)=><tr key={`${row[0]}-${i}`} className="border-t transition hover:bg-[#fff9fb]"><td className="p-4 font-black text-[#b56d86]">{row[0]}</td><td className="p-4">{row[1]||"-"}</td><td className="p-4">{row[2]||"-"}</td></tr>)}</tbody></table></div>
         </section>
       </div>}
     </div>

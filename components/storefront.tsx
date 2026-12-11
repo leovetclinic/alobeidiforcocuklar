@@ -411,7 +411,7 @@ export default function Storefront() {
         </div>}
       <main id="home">
         {candy&&<section className="customer-welcome mx-auto max-w-7xl px-4">
-          <ModernCampaign banner={activeBanner} style={bannerStyle} count={banners.length} index={banner} onChange={setBanner} store={store} productCount={products.length}/>
+          <ModernCampaign banners={banners} banner={activeBanner} style={bannerStyle} count={banners.length} index={banner} onChange={setBanner} store={store} productCount={products.length}/>
           <div className="customer-quick-links">
             <button onClick={()=>go("new")}><span><ShopIllustration kind="dress" size={40}/></span><b>وصل حديثاً</b><ArrowLeft size={14}/></button>
             <button onClick={()=>go("offers")}><span><Tags size={25}/></span><b>عروض حلوة</b><ArrowLeft size={14}/></button>
@@ -1060,20 +1060,21 @@ function Checkout({
 
 function Price({product:p}:{product:Product}){return <span className="inline-flex flex-wrap items-center gap-2">{p.oldPrice!=null&&p.oldPrice>p.price&&<del className="text-xs font-normal text-stone-400">{money(p.oldPrice)}</del>}<b className="text-[#a43b67]">{money(p.price)}</b>{!!p.discountPercent&&<small className="rounded-full bg-rose-100 px-2 py-1 text-[10px] text-rose-700">خصم {p.discountPercent}%</small>}</span>}
 
-function ModernCampaign({banner:current,style:s,count,index,onChange,store,productCount}:{banner?:Banner;style:BannerStyle;count:number;index:number;onChange:(index:number)=>void;store:Record<string,string>;productCount:number}) {
-  const [start,setStart]=useState<number|null>(null);
+function ModernCampaign({banners,banner:current,style:s,count,index,onChange,store,productCount}:{banners:Banner[];banner?:Banner;style:BannerStyle;count:number;index:number;onChange:(index:number)=>void;store:Record<string,string>;productCount:number}) {
+  const [start,setStart]=useState<{x:number;y:number}|null>(null);
+  const slides=count?Array.from(new Set([index,(index+1)%count,(index-1+count)%count])).map(i=>({item:banners[i],position:i})):[];
   const hasMedia=!!current?.imageUrl||(s.mediaType==='video'&&!!s.videoUrl);
-  return <article className={`customer-campaign ${hasMedia?'':'campaign-no-media'}`} aria-label="عروض وبنرات المتجر" onTouchStart={e=>setStart(e.touches[0].clientX)} onTouchEnd={e=>{if(start===null||count<2)return;const delta=e.changedTouches[0].clientX-start;if(Math.abs(delta)>45)onChange((index+(delta<0?1:-1)+count)%count);setStart(null);}}>
+  return <article className={`customer-campaign ${hasMedia?'':'campaign-no-media'}`} aria-label="عروض وبنرات المتجر" onTouchStart={e=>setStart({x:e.touches[0].clientX,y:e.touches[0].clientY})} onTouchCancel={()=>setStart(null)} onTouchEnd={e=>{if(!start||count<2)return;const dx=e.changedTouches[0].clientX-start.x,dy=e.changedTouches[0].clientY-start.y;if(Math.abs(dx)>30&&Math.abs(dx)>Math.abs(dy)*1.25)onChange((index+(dx<0?1:-1)+count)%count);setStart(null);}}>
     <BabyParade variant="corners"/>
     <div className={`customer-campaign-grid ${s.imagePosition==='right'?'campaign-media-right':''}`}>
-      <div key={`campaign-copy-${index}`} className="customer-campaign-copy" style={{textAlign:s.textAlign==='center'?'center':'right'}}>
+      <div className="customer-campaign-copy" style={{textAlign:s.textAlign==='center'?'center':'right'}}>
         
         <h1>{current?.title||store.storeName||'العبيدي لأناقة طفلك'}</h1>
-        {current?.subtitle&&<p>{current.subtitle}</p>}
+        <p>{current?.subtitle||""}</p>
         <div className="customer-campaign-actions"><a href={current?.buttonLink||'#products'} className="customer-primary"><ShoppingBag size={18}/>{current?.buttonText||'تسوق المنتجات'}</a>{s.secondButtonText&&<a href={s.secondButtonLink||'#categories'} className="customer-secondary"><LayoutGrid size={17}/>{s.secondButtonText}</a>}</div>
         {s.showStats&&<div className="customer-campaign-stats">{[[s.stat1Value,s.stat1Label,Clock3],[s.stat2Value==='تلقائي'?`${productCount}+`:s.stat2Value,s.stat2Label,ShoppingBag],[s.stat3Value==='تلقائي'?money(+(store.baghdadDeliveryFee||5000)):s.stat3Value,s.stat3Label,Truck]].filter(([,label])=>!/توصيل|شحن|ساعة|منتج/.test(String(label))).map(([value,label,Icon],i)=>{const I=Icon as typeof Truck;return <div key={i}><I size={19}/><span><b>{value as string}</b><small>{label as string}</small></span></div>})}</div>}
       </div>
-      {hasMedia&&<div key={`campaign-media-${index}`} className="customer-campaign-media"><BannerMedia imageUrl={current?.imageUrl} videoUrl={s.videoUrl} mediaType={s.mediaType} alt={current?.title||'بنر المتجر'} className={`campaign-visual campaign-${s.imageAspect}`}/><span className="campaign-media-spark" aria-hidden="true">✧</span></div>}
+      <div className="customer-campaign-media campaign-stage" aria-live="off">{slides.map(({item,position})=>{const media={...defaultBannerStyle,...item.style},active=position===index;return <div key={item.id} className={`campaign-slide ${active?'is-active':''}`} aria-hidden={!active}><BannerMedia imageUrl={item.imageUrl} videoUrl={media.videoUrl} mediaType={media.mediaType} alt={item.title||'بنر المتجر'} active={active} preload={active||position===(index+1)%count?'auto':'metadata'} priority={active} className={`campaign-visual campaign-${media.imageAspect}`}/></div>})}</div>
     </div>
     {count>1&&<div className="customer-campaign-navigation"><button aria-label="البنر السابق" onClick={()=>onChange((index-1+count)%count)}><ChevronRight size={18}/></button><div>{Array.from({length:count},(_,i)=><button key={i} aria-label={`عرض البنر ${i+1}`} aria-current={index===i?'true':undefined} onClick={()=>onChange(i)}/>)}</div><button aria-label="البنر التالي" onClick={()=>onChange((index+1)%count)}><ChevronLeft size={18}/></button></div>}
   </article>;

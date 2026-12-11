@@ -492,3 +492,13 @@
 /* Highlight the selected destination, rather than pinning the cart. */
 .store-candy .customer-bottom-nav>button:not([aria-current="page"]){background:transparent!important;color:#8a6682!important;border:1px solid transparent;box-shadow:none}
 .store-candy .customer-bottom-nav>button[aria-current="page"]{background:linear-gradient(135deg,#fae2f1,#eadbfa)!important;color:#8b458d!important;border:1px solid white;box-shadow:0 3px 10px #af76b51c}
+
+/* Separate desktop and phone banner scales. */
+@media(min-width:768px){
+ .store-candy .customer-campaign-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:30px}
+ .store-candy .customer-campaign-media,.store-candy .campaign-media-right .customer-campaign-media{order:0;max-width:100%;justify-self:center}
+ .store-candy .customer-campaign-copy{order:0;padding:18px}
+ .store-candy .customer-campaign .campaign-visual{max-height:560px!important}
+ .store-candy .campaign-no-media .customer-campaign-grid{grid-template-columns:1fr}
+}
+@media(max-width:767px){.store-candy .customer-campaign .campaign-visual{max-height:clamp(220px,46svh,350px)!important}}

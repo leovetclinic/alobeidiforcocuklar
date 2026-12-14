@@ -7,7 +7,7 @@ import { requireAdmin } from "@/lib/auth";
 export async function GET() {
   if (!(await requireAdmin())) return Response.json({ error: "غير مخول" }, { status: 401 });
   const db = getDb(), os = await db.select().from(orders).orderBy(desc(orders.createdAt)), items = await db.select().from(orderItems);
-  return Response.json({ orders: os.map((o) => ({ ...o, items: items.filter((i) => i.orderId === o.id) })) });
+  return Response.json({ orders: os.map((o) => ({ ...o, items: items.filter((i) => i.orderId === o.id) })) },{headers:{"Cache-Control":"private, no-store, max-age=0","Vary":"Cookie"}});
 }
 
 export async function POST(req: Request) {

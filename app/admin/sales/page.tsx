@@ -36,12 +36,13 @@ type Order = {
 const money = (n: number) => new Intl.NumberFormat("ar-IQ").format(n) + " د.ع";
 export default function Sales() {
   const orderActionBusy=useRef(false);
+  const [actionNotice,setActionNotice]=useState<{orderId:number;text:string}|null>(null);
   const [orders, setOrders] = useState<Order[]>([]),
     [notice, setNotice] = useState(""),
     [working,setWorking]=useState(""),
     [view,setView]=useState<"active"|"archive">("active");
   async function load() {
-    const r = await fetch("/api/orders");
+    const r = await fetch("/api/orders",{cache:"no-store"});
     if (r.status === 401) {
       location.href = `/admin?next=${encodeURIComponent(location.pathname + location.hash)}`;
       return;
@@ -97,15 +98,18 @@ export default function Sales() {
   async function orderAction(o:Order,action:"markDelivered"|"undoPurchase"){
     if(orderActionBusy.current||working)return;
     const undo=action==="undoPurchase";
-    if(!confirm(undo?"تراجع عن تأكيد الشراء؟ ترجع الكميات للمخزن، ويبقى نفس الطلب لدى شركة الشحن، وتتلغى مبالغه من المبيعات لحين تأكيد الاستلام مجدداً.":"هل استلم الزبون الطلب فعلاً؟ تأكد من التسليم قبل التأكيد النهائي."))return;
-    orderActionBusy.current=true;setWorking(`${action}-${o.id}`);setNotice("");
+    if(!undo&&!confirm("هل استلم الزبون الطلب فعلاً؟ تأكد من التسليم قبل التأكيد النهائي."))return;
+    setActionNotice(null);orderActionBusy.current=true;setWorking(`${action}-${o.id}`);setNotice("");
+    const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);
     try{
-      const r=await fetch(`/api/orders/${o.id}`,{method:"PATCH",headers:{"content-type":"application/json"},body:JSON.stringify({action})}),x=await r.json();
+      const r=await fetch(`/api/orders/${o.id}`,{method:"PATCH",signal:controller.signal,headers:{"content-type":"application/json"},body:JSON.stringify({action})}),x=await r.json();
       if(!r.ok)throw Error(x.error||"تعذر تحديث الطلب");
       setNotice(undo?"تم التراجع عن تأكيد الشراء، رجعت الكميات وتصححت المبيعات. نفس الطلب رجع لمرحلة شركة الشحن وتقدر تأكد استلامه بعد التسليم.":"تم تأكيد استلام الزبون ونقل الطلب للأرشيف");
-      await load();if(undo)changeView("active");
-    }catch(error){setNotice(error instanceof Error?error.message:"تعذر تحديث الطلب، تحقق من الاتصال");}
-    finally{orderActionBusy.current=false;setWorking("");}
+      setOrders(current=>current.map(order=>order.id===o.id?{...order,status:undo?"shipping":"delivered",inventoryApplied:!undo,items:order.items.map(item=>({...item,inventoryApplied:undo?false:item.status==="approved"?true:item.inventoryApplied}))}:order));
+      if(undo)changeView("active");
+      void load().catch(()=>{});
+    }catch(error){const text=controller.signal.aborted?"تعذر التأكد من نتيجة الإرجاع بسبب تأخر الاتصال. أعد المحاولة بأمان؛ الكميات لن تتكرر.":error instanceof Error?error.message:"تعذر تحديث الطلب، تحقق من الاتصال";setNotice(text);setActionNotice({orderId:o.id,text});}
+    finally{clearTimeout(timeout);orderActionBusy.current=false;setWorking("");}
   }
   async function remove(id: number) {
     if (!confirm("حذف الطلب؟ المنتجات المؤكدة سترجع كمياتها للمخزن.")) return;
@@ -204,6 +208,11 @@ export default function Sales() {
                   <div className={o.status==="shipping"||o.status==="delivered"?"text-emerald-700":"text-gray-400"}><Truck className="mx-auto mb-1"/><b className="text-xs">شركة الشحن</b></div>
                   <div className={o.status==="delivered"?"text-emerald-700":"text-gray-400"}><CheckCircle2 className="mx-auto mb-1"/><b className="text-xs">وصل للزبون</b></div>
                 </div>
+                {o.status==="delivered"&&<div className="mb-4 rounded-2xl border-2 border-amber-200 bg-amber-50 p-3">
+                  <button type="button" disabled={!!working} onClick={()=>orderAction(o,"undoPurchase")} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-amber-600 px-4 py-3 font-black text-white disabled:opacity-50"><RotateCcw className="size-5"/>{working===`undoPurchase-${o.id}`?"جاري التراجع…":"رجوع إلى شركة الشحن"}</button>
+                  <p className="mt-2 text-center text-xs text-amber-900">تراجع عن تأكيد الشراء؛ نفس الطلب يبقى بمواده وأعداده.</p>
+                </div>}
+                {actionNotice?.orderId===o.id&&<p role="alert" className="mb-3 rounded-xl bg-red-50 p-3 font-bold text-red-700">{actionNotice.text}</p>}
                 <div className="mt-4 divide-y">
                   {o.items.map((i) => (
                     <div
@@ -291,7 +300,7 @@ export default function Sales() {
                 {o.notes && <p className="mt-3">ملاحظات: {o.notes}</p>}
                 {o.status === "shipping" && <button type="button" disabled={!!working} onClick={()=>orderAction(o,"markDelivered")} className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#d58fa7] py-3 font-black text-white disabled:opacity-50"><CheckCircle2/> تأكيد الشراء — استلم الزبون الطلب</button>}
                 {o.status === "delivered" && <p className="mt-4 rounded-2xl bg-emerald-50 p-3 text-center font-black text-emerald-700">✓ تم توصيل الطلب وتأكيد وصوله</p>}
-                {(o.status==="delivered")&&<button type="button" disabled={!!working} onClick={()=>orderAction(o,"undoPurchase")} className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 font-bold text-amber-800 disabled:opacity-50"><RotateCcw className="size-5"/>{working===`undoPurchase-${o.id}`?"جاري إرجاع الكميات…":"تراجع عن تأكيد الشراء وإرجاع الكميات"}</button>}
+
               </article>
             ))
           )}

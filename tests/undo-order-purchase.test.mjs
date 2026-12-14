@@ -7,12 +7,12 @@ test('undo action checks authentication, ownership of existing order and pending
  const request={json:async()=>({action:'undoPurchase'})},params={params:Promise.resolve({id:'7'})};
  assert.equal((await api.PATCH(request,params)).status,401);assert.equal(calls,0);
  authenticated=true;assert.equal((await api.PATCH(request,params)).status,200);assert.equal(calls,1);
- status='pending';assert.equal((await api.PATCH(request,params)).status,200);assert.equal(calls,1);
+ status='shipping';assert.equal((await api.PATCH(request,params)).status,200);assert.equal(calls,1);
  found=false;assert.equal((await api.PATCH(request,params)).status,404);assert.equal(calls,1);
 });
 test('financial summary excludes returned website items after undo',async()=>{
  const {summarizeStore}=await load('lib/store-statistics.ts');const base={products:[],variants:[],orders:[{id:1,status:'delivered',createdAt:1000,deliveredAt:1000}],orderItems:[{orderId:1,quantity:2,unitPrice:100,unitCost:40,inventoryApplied:true,status:'approved',productName:'test'}],sales:[],ledger:[],from:'1970-01-01',to:'1970-01-31'};
  assert.equal(summarizeStore(base).totals.revenue,200);
- const after=summarizeStore({...base,orders:[{...base.orders[0],status:'pending',deliveredAt:null}],orderItems:[{...base.orderItems[0],status:'pending',inventoryApplied:false}]});
+ const after=summarizeStore({...base,orders:[{...base.orders[0],status:'shipping',deliveredAt:null}],orderItems:[{...base.orderItems[0],status:'pending',inventoryApplied:false}]});
  assert.equal(after.totals.revenue,0);assert.equal(after.totals.profit,0);assert.equal(after.totals.units,0);
 });

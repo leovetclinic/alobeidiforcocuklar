@@ -1,3 +1,4 @@
+import {orderAmounts} from "@/lib/utils";
 import {getDiscountPricing} from '@/lib/discount-config';
 import { getDb } from "@/db";
 import { orderItems, orders, products, settings, variantImages, variants } from "@/db/schema";
@@ -7,7 +8,7 @@ import { requireAdmin } from "@/lib/auth";
 export async function GET() {
   if (!(await requireAdmin())) return Response.json({ error: "غير مخول" }, { status: 401 });
   const db = getDb(), os = await db.select().from(orders).orderBy(desc(orders.createdAt)), items = await db.select().from(orderItems);
-  return Response.json({ orders: os.map((o) => ({ ...o, items: items.filter((i) => i.orderId === o.id) })) },{headers:{"Cache-Control":"private, no-store, max-age=0","Vary":"Cookie"}});
+  return Response.json({ orders: os.map((o) => ({ ...o, ...orderAmounts(items.filter((i) => i.orderId === o.id), o.deliveryFee || 0), items: items.filter((i) => i.orderId === o.id) })) },{headers:{"Cache-Control":"private, no-store, max-age=0","Vary":"Cookie"}});
 }
 
 export async function POST(req: Request) {

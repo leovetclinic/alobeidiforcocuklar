@@ -1,3 +1,5 @@
+import {env} from "cloudflare:workers";
+import {undoOrderPurchase} from "@/lib/undo-order-purchase";
 import { getDb } from "@/db";
 import { orderItems, orders, variants } from "@/db/schema";
 import { eq } from "drizzle-orm";
@@ -21,6 +23,13 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   const id = +(await params).id, x = await req.json(), db = getDb();
   const [order] = await db.select().from(orders).where(eq(orders.id, id)).limit(1);
   if (!order) return Response.json({ error: "الطلب غير موجود" }, { status: 404 });
+  if (x.action === "undoPurchase") {
+    if (order.status === "pending") return Response.json({ok:true});
+    if (order.status !== "shipping" && order.status !== "delivered") return Response.json({error:"هذا الطلب غير مؤكد حتى نتراجع عنه"},{status:409});
+    try { await undoOrderPurchase(env.DB,id); }
+    catch(error){return Response.json({error:error instanceof Error?error.message:"تعذر التراجع عن الطلب"},{status:409});}
+    return Response.json({ok:true});
+  }
   if (x.action === "markDelivered") {
     if (order.status !== "shipping") return Response.json({ error: "الطلب ليس لدى شركة الشحن" }, { status: 409 });
     await db.update(orders).set({ status: "delivered", deliveredAt: Date.now() }).where(eq(orders.id, id));

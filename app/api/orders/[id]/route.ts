@@ -1,3 +1,4 @@
+import {orderAmounts} from "@/lib/utils";
 import {env} from "cloudflare:workers";
 import {undoOrderPurchase,confirmOrderDelivery} from "@/lib/undo-order-purchase";
 import { getDb } from "@/db";
@@ -9,7 +10,9 @@ async function refreshOrder(id: number) {
   const db = getDb(), items = await db.select().from(orderItems).where(eq(orderItems.orderId, id));
   const approved = items.filter((i) => i.inventoryApplied), pending = items.filter((i) => i.status === "pending");
   const readyForShipping = approved.length > 0 && pending.length === 0;
+  const [order] = await db.select().from(orders).where(eq(orders.id, id)).limit(1);
   await db.update(orders).set({
+    ...orderAmounts(items, order?.deliveryFee || 0),
     inventoryApplied: readyForShipping,
     status: pending.length ? "pending" : approved.length ? "shipping" : "cancelled",
     approvedAt: approved.length ? Date.now() : null,

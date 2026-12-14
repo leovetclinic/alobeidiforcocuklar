@@ -21,9 +21,14 @@ export const CONFIRM_ORDER_DELIVERY_SQL = [
 ];
 type Database={prepare:(query:string)=>any;batch:(statements:any[])=>Promise<unknown>};
 export async function undoOrderPurchase(db:Database,id:number){
- const missing=await db.prepare(`SELECT i.id FROM order_items i LEFT JOIN variants v ON v.id = i.variant_id WHERE i.order_id = ? AND i.inventory_applied = 1 AND v.id IS NULL LIMIT 1`).bind(id).first();
- if(missing)throw Error('أحد المنتجات المؤكدة لم يعد موجوداً بالمخزن. استعد المنتج أولاً حتى نرجع كميته بشكل صحيح.');
- await db.batch([db.prepare(UNDO_ORDER_PURCHASE_SQL[0]).bind(id,id,id),db.prepare(UNDO_ORDER_PURCHASE_SQL[1]).bind(id,id),db.prepare(UNDO_ORDER_PURCHASE_SQL[2]).bind(id)]);
+ const missing=await db.prepare(`SELECT i.id, i.product_id, i.product_name, i.color_name, i.size, i.age FROM order_items i LEFT JOIN variants v ON v.id = i.variant_id WHERE i.order_id = ? AND i.inventory_applied = 1 AND v.id IS NULL`).bind(id).all();
+ const repairs=[];
+ for(const item of missing.results||[]){
+  const matches=await db.prepare(`SELECT id FROM variants WHERE product_id = ? AND TRIM(COALESCE(color_name,'')) = ? AND TRIM(COALESCE(size,'')) = ? AND TRIM(COALESCE(age,'')) = ? LIMIT 2`).bind(item.product_id,(item.color_name||'').trim(),(item.size||'').trim(),(item.age||'').trim()).all();
+  if(matches.results?.length!==1)throw Error(`تعذر مطابقة «${item.product_name}» مع المخزن بعد تعديل المنتج. لم تتغير كميات الطلب. تأكد من وجود نفس اللون والقياس والعمر بالمخزن.`);
+  repairs.push(db.prepare(`UPDATE order_items SET variant_id = ? WHERE id = ? AND order_id = ? AND inventory_applied = 1 AND EXISTS (SELECT 1 FROM orders WHERE id = ? AND status = 'delivered')`).bind(matches.results[0].id,item.id,id,id));
+ }
+ await db.batch([...repairs,db.prepare(UNDO_ORDER_PURCHASE_SQL[0]).bind(id,id,id),db.prepare(UNDO_ORDER_PURCHASE_SQL[1]).bind(id,id),db.prepare(UNDO_ORDER_PURCHASE_SQL[2]).bind(id)]);
 }
 export async function confirmOrderDelivery(db:Database,id:number){
  const result=await db.batch([

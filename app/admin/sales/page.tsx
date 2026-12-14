@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Archive, ArrowRight, Check, CheckCircle2, Clock, RotateCcw, Trash2, Truck, X } from "lucide-react";
 type Item = {
   id: number;
@@ -35,6 +35,7 @@ type Order = {
 };
 const money = (n: number) => new Intl.NumberFormat("ar-IQ").format(n) + " د.ع";
 export default function Sales() {
+  const orderActionBusy=useRef(false);
   const [orders, setOrders] = useState<Order[]>([]),
     [notice, setNotice] = useState(""),
     [working,setWorking]=useState(""),
@@ -93,9 +94,18 @@ export default function Sales() {
     } catch { setNotice("تعذر تنفيذ العملية. تحقق من الاتصال وحاول مرة ثانية"); }
     finally {setWorking("");}
   }
-  async function delivered(o: Order) {
-    const r=await fetch(`/api/orders/${o.id}`,{method:"PATCH",headers:{"content-type":"application/json"},body:JSON.stringify({action:"markDelivered"})}),x=await r.json();
-    setNotice(r.ok?"تم تسجيل وصول الطلب ونقله إلى الأرشيف":x.error||"تعذر تحديث الطلب");if(r.ok)load();
+  async function orderAction(o:Order,action:"markDelivered"|"undoPurchase"){
+    if(orderActionBusy.current||working)return;
+    const undo=action==="undoPurchase";
+    if(!confirm(undo?"تراجع عن تأكيد الشراء؟ ترجع الكميات للمخزن، وينرجع الطلب للطلبات الحالية وتتلغى مبالغه من المبيعات لحين تأكيده مجدداً.":"هل استلم الزبون الطلب فعلاً؟ تأكد من التسليم قبل التأكيد النهائي."))return;
+    orderActionBusy.current=true;setWorking(`${action}-${o.id}`);setNotice("");
+    try{
+      const r=await fetch(`/api/orders/${o.id}`,{method:"PATCH",headers:{"content-type":"application/json"},body:JSON.stringify({action})}),x=await r.json();
+      if(!r.ok)throw Error(x.error||"تعذر تحديث الطلب");
+      setNotice(undo?"تم التراجع عن تأكيد الشراء، رجعت الكميات للمخزن وتصححت المبيعات. تقدر تأكده من جديد بعد التسليم.":"تم تأكيد استلام الزبون ونقل الطلب للأرشيف");
+      await load();if(undo)changeView("active");
+    }catch(error){setNotice(error instanceof Error?error.message:"تعذر تحديث الطلب، تحقق من الاتصال");}
+    finally{orderActionBusy.current=false;setWorking("");}
   }
   async function remove(id: number) {
     if (!confirm("حذف الطلب؟ المنتجات المؤكدة سترجع كمياتها للمخزن.")) return;
@@ -279,8 +289,9 @@ export default function Sales() {
                   ))}
                 </div>
                 {o.notes && <p className="mt-3">ملاحظات: {o.notes}</p>}
-                {o.status === "shipping" && <button type="button" disabled={!!working} onClick={()=>delivered(o)} className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#d58fa7] py-3 font-black text-white disabled:opacity-50"><CheckCircle2/> موافق، وصل الطلب للزبون</button>}
+                {o.status === "shipping" && <button type="button" disabled={!!working} onClick={()=>orderAction(o,"markDelivered")} className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#d58fa7] py-3 font-black text-white disabled:opacity-50"><CheckCircle2/> تأكيد الشراء — استلم الزبون الطلب</button>}
                 {o.status === "delivered" && <p className="mt-4 rounded-2xl bg-emerald-50 p-3 text-center font-black text-emerald-700">✓ تم توصيل الطلب وتأكيد وصوله</p>}
+                {(o.status==="shipping"||o.status==="delivered")&&<button type="button" disabled={!!working} onClick={()=>orderAction(o,"undoPurchase")} className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 font-bold text-amber-800 disabled:opacity-50"><RotateCcw className="size-5"/>{working===`undoPurchase-${o.id}`?"جاري إرجاع الكميات…":"تراجع عن تأكيد الشراء وإرجاع الكميات"}</button>}
               </article>
             ))
           )}

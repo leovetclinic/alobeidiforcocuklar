@@ -178,31 +178,33 @@ export default function Storefront() {
     [payments, setPayments] = useState<PaymentMethod[]>([]),
     [purchaseFocused, setPurchaseFocused] = useState(false),
     [loading, setLoading] = useState(true);
+  const [categoriesFailed, setCategoriesFailed] = useState(false);
   useEffect(() => {
+    fetch("/api/categories", { cache: "no-store" }).then((r) => {
+      if (!r.ok) throw new Error("Categories unavailable");
+      return r.json();
+    }).then((c) => setCategories(c.categories || [])).catch(() => setCategoriesFailed(true));
     Promise.all([
       fetch("/api/products").then((r) => r.json()),
-      fetch("/api/categories").then((r) => r.json()),
       fetch("/api/banners").then((r) => r.json()),
       fetch("/api/settings").then((r) => r.json()),
       fetch("/api/seasonal-effects").then((r) => r.json()),
       fetch("/api/payment-methods").then((r) => r.json()),
-    ]).then(([p, c, b, s, e, pm]) => {
+    ]).then(([p, b, s, e, pm]) => {
       setProducts(p.products || []);
       setCart(cart=>cart.map(item=>{const current=(p.products||[]).find((x:Product)=>x.id===item.product.id);return current?{...item,product:current}:item;}));
-      setCategories(c.categories || []);
       setBanners(b.banners || []);
       setStore(s);
       setEffects(e.effects || []);
       setEffectsDisabled(!!e.disabled);
       setPayments((pm.methods || []).filter((x:PaymentMethod)=>x.active));
-      setLoading(false);
-    });
+    }).catch(() => {}).finally(() => setLoading(false));
     const saved = localStorage.getItem("alobeidi_cart");
     if (saved) setCart(JSON.parse(saved));
   }, []);
   useEffect(()=>{
     if(loading)return;
-    const nodes=Array.from(document.querySelectorAll<HTMLElement>("#home > section, #products article, #categories button"));
+    const nodes=Array.from(document.querySelectorAll<HTMLElement>("#home > section:not(#categories), #products article"));
     nodes.forEach((node,index)=>{node.classList.add("scroll-reveal");node.style.setProperty("--reveal-delay",`${(index%5)*70}ms`)});
     const observer=new IntersectionObserver((entries)=>entries.forEach(entry=>entry.target.classList.toggle("is-visible",entry.isIntersecting)),{threshold:.1,rootMargin:"0px 0px -5% 0px"});
     nodes.forEach(node=>observer.observe(node));
@@ -401,7 +403,7 @@ export default function Storefront() {
               <button onClick={()=>setMenuCategoriesOpen(x=>!x)} className="flex items-center justify-between rounded-2xl border bg-white px-5 py-4"><span>الأقسام</span><ChevronLeft className={`transition-transform duration-300 ${menuCategoriesOpen?"-rotate-90":""}`}/></button>
               <div className={`grid overflow-hidden transition-all duration-500 ease-out ${menuCategoriesOpen?"max-h-[65vh] gap-2 opacity-100":"max-h-0 opacity-0"}`}>
                 <button onClick={()=>{setMobileMenuOpen(false);go("all")}} className="rounded-xl bg-[#f8dce6]/70 px-5 py-3 text-base">كل المنتجات</button>
-                {categories.filter(c=>!c.parentId).map(c=><button key={c.id} onClick={()=>{setMobileMenuOpen(false);filterCategory(c.id)}} className="flex items-center gap-3 rounded-xl border bg-white px-5 py-3 text-base"><span className="text-xl">{c.icon||"🧸"}</span><span>{c.name}</span></button>)}
+                {categories.map(c=><button key={c.id} onClick={()=>{setMobileMenuOpen(false);filterCategory(c.id)}} className="flex items-center gap-3 rounded-xl border bg-white px-5 py-3 text-base"><span className="text-xl">{c.icon||"🧸"}</span><span>{c.name}</span></button>)}
               </div>
               <button onClick={()=>{setMobileMenuOpen(false);go("offers")}} className="rounded-2xl border bg-white px-5 py-4">العروض</button>
               <button onClick={()=>{setMobileMenuOpen(false);scrollToSection("track-order", 150)}} className="rounded-2xl border bg-white px-5 py-4">تتبع الطلب</button>
@@ -476,17 +478,17 @@ export default function Storefront() {
         <section id="categories" className="customer-categories mx-auto max-w-7xl px-4 py-8">
           <p className="font-bold text-[#b3797f]">كل ما يحتاجه صغيرك</p>
           <h2 className="mb-6 text-3xl font-black">{candy&&<span className="customer-heading-icon"><ShopIllustration kind="bag" size={38}/></span>}تسوق حسب القسم</h2>
-          <div className="customer-category-grid flex snap-x snap-mandatory items-stretch gap-3 overflow-x-auto scroll-smooth pb-3 sm:grid sm:grid-cols-3 sm:overflow-visible lg:grid-cols-5">
-            <button onClick={()=>go("all")} className="min-w-[44%] snap-center rounded-3xl border border-[#eadfd2] bg-gradient-to-br from-[#f8dce6] to-[#dff0f8] p-4 text-center shadow-sm transition-transform duration-300 hover:-translate-y-1 sm:min-w-0"><span className="mb-2 block text-3xl">{candy?<ShopIllustration kind="bag" size={54}/>:"🛍️"}</span><b>كل المنتجات</b><small className="mt-2 block text-gray-600">عرض الجميع</small></button>
-            {categories.filter((c) => !c.parentId).length ? categories.filter((c) => !c.parentId).map((c) => {
+          <div style={{display:"grid",overflowX:"visible"}} className="customer-category-grid grid grid-cols-2 items-stretch gap-3 pb-3 sm:grid-cols-3 lg:grid-cols-5">
+            <button style={{minWidth:0,maxWidth:"none"}} onClick={()=>go("all")} className="min-w-[44%] snap-center rounded-3xl border border-[#eadfd2] bg-gradient-to-br from-[#f8dce6] to-[#dff0f8] p-4 text-center shadow-sm transition-transform duration-300 hover:-translate-y-1 sm:min-w-0"><span className="mb-2 block text-3xl">{candy?<ShopIllustration kind="bag" size={54}/>:"🛍️"}</span><b>كل المنتجات</b><small className="mt-2 block text-gray-600">عرض الجميع</small></button>
+            {categories.length ? categories.map((c) => {
               const shape=c.displayShape||"rounded",mode=c.displayMode||"icon";
               const shapeClass=shape==="circle"?"aspect-square min-w-[44%] rounded-full text-center":shape==="square"?"aspect-square min-w-[44%] rounded-3xl text-center":"min-w-[64%] rounded-3xl text-right";
-              return <button key={c.id} onClick={() => filterCategory(c.id)} className={`${shapeClass} snap-center overflow-hidden border border-[#eadfd2] bg-white p-4 shadow-sm transition-transform duration-300 hover:-translate-y-1 sm:min-w-0`}>
-                {mode==="image"&&c.imageUrl?<img src={c.imageUrl} alt={c.name} className={`mx-auto mb-3 object-cover ${shape==="circle"?"size-24 rounded-full":shape==="square"?"h-28 w-full rounded-2xl":"h-24 w-full rounded-2xl"}`}/>:mode==="icon"?<span className="customer-category-icon mb-3 block text-3xl">{c.icon||"🧸"}</span>:null}
+              return <button key={c.id} style={{minWidth:0,maxWidth:"none"}} onClick={() => filterCategory(c.id)} className={`${shapeClass} snap-center overflow-hidden border border-[#eadfd2] bg-white p-4 shadow-sm transition-transform duration-300 hover:-translate-y-1 sm:min-w-0`}>
+                {mode==="image"&&c.imageUrl?<img loading="lazy" src={c.imageUrl} alt={c.name} className={`mx-auto mb-3 object-cover ${shape==="circle"?"size-24 rounded-full":shape==="square"?"h-28 w-full rounded-2xl":"h-24 w-full rounded-2xl"}`}/>:mode==="icon"?<span className="customer-category-icon mb-3 block text-3xl">{c.icon||"🧸"}</span>:null}
                 <b className="block">{c.name}</b>
-                {shape!=="circle"&&<small className="mt-2 block text-gray-500">{categories.filter((x) => x.parentId === c.id).slice(0, 3).map((x) => x.name).join(" • ")}</small>}
+                {c.parentId&&<small className="mt-2 block text-gray-500">{categories.find((parent) => parent.id === c.parentId)?.name}</small>}
               </button>
-            }) : <p className="col-span-full rounded-2xl bg-white p-5">أضف الأقسام من لوحة الإدارة.</p>}
+            }) : <p className="col-span-full rounded-2xl bg-white p-5">{categoriesFailed ? "تعذّر تحميل الأقسام. حدّث الصفحة وحاول مرة ثانية." : "الأقسام تظهر هنا بعد إضافتها."}</p>}
           </div>
         </section>
         <section id="products" className="customer-products mx-auto max-w-7xl px-4 py-10">

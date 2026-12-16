@@ -393,15 +393,15 @@ export default function Storefront() {
               </header>
       {mobileMenuOpen&&<div className="mobile-menu-overlay fixed inset-0 z-[100] md:hidden">
           <button aria-label="إغلاق القائمة" onClick={()=>setMobileMenuOpen(false)} className="mobile-menu-backdrop absolute inset-0 bg-[#3c3035]/45 backdrop-blur-[2px]"/>
-          <aside className="mobile-menu-drawer absolute inset-y-0 right-0 flex h-[100dvh] w-[82%] max-w-sm flex-col overflow-y-auto bg-[#fff9fb] p-5 pt-[max(1.25rem,env(safe-area-inset-top))] shadow-2xl">
+          <aside className="mobile-menu-drawer absolute inset-y-0 right-0 flex h-[100dvh] w-[82%] max-w-sm flex-col overflow-y-auto overscroll-y-contain touch-pan-y bg-[#fff9fb] p-5 pt-[max(1.25rem,env(safe-area-inset-top))] shadow-2xl">
             <div className="mb-7 flex items-center justify-between border-b border-[#eadfd2] pb-4">
               <b className="text-xl">قائمة المتجر</b>
               <button aria-label="إغلاق" onClick={()=>setMobileMenuOpen(false)} className="grid size-10 place-items-center rounded-full border bg-white"><X/></button>
             </div>
-            <nav className="grid gap-3 text-right text-lg font-black">
+            <nav className="grid shrink-0 gap-3 text-right text-lg font-black">
               <button onClick={()=>{setMobileMenuOpen(false);home()}} className="rounded-2xl bg-[#f8dce6] px-5 py-4">الرئيسية</button>
-              <button onClick={()=>setMenuCategoriesOpen(x=>!x)} className="flex items-center justify-between rounded-2xl border bg-white px-5 py-4"><span>الأقسام</span><ChevronLeft className={`transition-transform duration-300 ${menuCategoriesOpen?"-rotate-90":""}`}/></button>
-              <div className={`grid overflow-hidden transition-all duration-500 ease-out ${menuCategoriesOpen?"max-h-[65vh] gap-2 opacity-100":"max-h-0 opacity-0"}`}>
+              <button aria-expanded={menuCategoriesOpen} aria-controls="mobile-menu-categories" onClick={()=>setMenuCategoriesOpen(x=>!x)} className="flex items-center justify-between rounded-2xl border bg-white px-5 py-4"><span>الأقسام</span><ChevronLeft className={`transition-transform duration-300 ${menuCategoriesOpen?"-rotate-90":""}`}/></button>
+              <div id="mobile-menu-categories" className={menuCategoriesOpen?"grid gap-2":"hidden"}>
                 <button onClick={()=>{setMobileMenuOpen(false);go("all")}} className="rounded-xl bg-[#f8dce6]/70 px-5 py-3 text-base">كل المنتجات</button>
                 {categories.map(c=><button key={c.id} onClick={()=>{setMobileMenuOpen(false);filterCategory(c.id)}} className="flex items-center gap-3 rounded-xl border bg-white px-5 py-3 text-base"><span className="text-xl">{c.icon||"🧸"}</span><span>{c.name}</span></button>)}
               </div>

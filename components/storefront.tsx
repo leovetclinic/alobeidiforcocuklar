@@ -173,6 +173,7 @@ export default function Storefront() {
     [mobileMenuOpen, setMobileMenuOpen] = useState(false),
     [bottomActive, setBottomActive] = useState(""),
     [menuCategoriesOpen, setMenuCategoriesOpen] = useState(false),
+    [homeCategoriesOpen, setHomeCategoriesOpen] = useState(false),
     [effects, setEffects] = useState<SeasonalEffect[]>([]),
     [effectsDisabled, setEffectsDisabled] = useState(false),
     [payments, setPayments] = useState<PaymentMethod[]>([]),
@@ -475,20 +476,17 @@ export default function Storefront() {
             </article>
           </section>
         )}
-        <section id="categories" className="customer-categories mx-auto max-w-7xl px-4 py-8">
-          <p className="font-bold text-[#b3797f]">كل ما يحتاجه صغيرك</p>
-          <h2 className="mb-6 text-3xl font-black">{candy&&<span className="customer-heading-icon"><ShopIllustration kind="bag" size={38}/></span>}تسوق حسب القسم</h2>
-          <div style={{display:"grid",overflowX:"visible"}} className="customer-category-grid grid grid-cols-2 items-stretch gap-3 pb-3 sm:grid-cols-3 lg:grid-cols-5">
-            <button style={{minWidth:0,maxWidth:"none"}} onClick={()=>go("all")} className="min-w-[44%] snap-center rounded-3xl border border-[#eadfd2] bg-gradient-to-br from-[#f8dce6] to-[#dff0f8] p-4 text-center shadow-sm transition-transform duration-300 hover:-translate-y-1 sm:min-w-0"><span className="mb-2 block text-3xl">{candy?<ShopIllustration kind="bag" size={54}/>:"🛍️"}</span><b>كل المنتجات</b><small className="mt-2 block text-gray-600">عرض الجميع</small></button>
-            {categories.length ? categories.map((c) => {
-              const shape=c.displayShape||"rounded",mode=c.displayMode||"icon";
-              const shapeClass=shape==="circle"?"aspect-square min-w-[44%] rounded-full text-center":shape==="square"?"aspect-square min-w-[44%] rounded-3xl text-center":"min-w-[64%] rounded-3xl text-right";
-              return <button key={c.id} style={{minWidth:0,maxWidth:"none"}} onClick={() => filterCategory(c.id)} className={`${shapeClass} snap-center overflow-hidden border border-[#eadfd2] bg-white p-4 shadow-sm transition-transform duration-300 hover:-translate-y-1 sm:min-w-0`}>
-                {mode==="image"&&c.imageUrl?<img loading="lazy" src={c.imageUrl} alt={c.name} className={`mx-auto mb-3 object-cover ${shape==="circle"?"size-24 rounded-full":shape==="square"?"h-28 w-full rounded-2xl":"h-24 w-full rounded-2xl"}`}/>:mode==="icon"?<span className="customer-category-icon mb-3 block text-3xl">{c.icon||"🧸"}</span>:null}
-                <b className="block">{c.name}</b>
-                {c.parentId&&<small className="mt-2 block text-gray-500">{categories.find((parent) => parent.id === c.parentId)?.name}</small>}
-              </button>
-            }) : <p className="col-span-full rounded-2xl bg-white p-5">{categoriesFailed ? "تعذّر تحميل الأقسام. حدّث الصفحة وحاول مرة ثانية." : "الأقسام تظهر هنا بعد إضافتها."}</p>}
+        <section id="categories" aria-label="تسوق حسب القسم" className="mx-auto max-w-7xl px-4 py-3">
+          <button type="button" aria-expanded={homeCategoriesOpen} aria-controls="home-category-list" onClick={()=>setHomeCategoriesOpen(open=>!open)} className="flex min-h-11 items-center gap-2 rounded-xl border border-[#eadfd2] bg-white px-4 py-2 text-sm font-bold shadow-sm">
+            <LayoutGrid size={18} aria-hidden="true"/><span>تسوق حسب القسم</span><ChevronLeft size={16} aria-hidden="true" className={homeCategoriesOpen?"-rotate-90":""}/>
+          </button>
+          <div id="home-category-list" hidden={!homeCategoriesOpen} className="mt-2 max-h-[min(45dvh,22rem)] max-w-md overflow-y-auto overscroll-y-contain rounded-xl border border-[#eadfd2] bg-white p-1 shadow-sm">
+            <button type="button" onClick={()=>{setHomeCategoriesOpen(false);go("all")}} className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-start text-sm font-bold hover:bg-[#fff4fa]"><ShoppingBag size={18} aria-hidden="true"/>كل المنتجات</button>
+            {categories.length ? categories.map(c=><button type="button" key={c.id} onClick={()=>{setHomeCategoriesOpen(false);resetProductFilters();filterCategory(c.id)}} className="flex min-h-11 w-full items-center gap-2 border-t border-[#f2e8ed] px-3 py-2 text-start text-sm hover:bg-[#fff4fa]">
+              {c.displayMode==="image"&&c.imageUrl?<img loading="lazy" src={c.imageUrl} alt="" className="size-6 shrink-0 rounded object-cover"/>:c.displayMode!=="text"?<span aria-hidden="true" className="w-6 shrink-0 text-center">{c.icon||"🧸"}</span>:null}
+              <span>{c.name}</span>
+              {c.parentId&&<small className="ms-auto text-stone-500">{categories.find(parent=>parent.id===c.parentId)?.name}</small>}
+            </button>) : <p className="p-3 text-sm text-stone-600">{categoriesFailed ? "تعذّر تحميل الأقسام. حدّث الصفحة وحاول مرة ثانية." : "الأقسام تظهر هنا بعد إضافتها."}</p>}
           </div>
         </section>
         <section id="products" className="customer-products mx-auto max-w-7xl px-4 py-10">

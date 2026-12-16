@@ -477,9 +477,15 @@ export default function Storefront() {
           </section>
         )}
         <section id="categories" aria-label="تسوق حسب القسم" className="mx-auto max-w-7xl px-4 py-3">
-          <button type="button" aria-expanded={homeCategoriesOpen} aria-controls="home-category-list" onClick={()=>setHomeCategoriesOpen(open=>!open)} className="flex min-h-11 items-center gap-2 rounded-xl border border-[#eadfd2] bg-white px-4 py-2 text-sm font-bold shadow-sm">
-            <LayoutGrid size={18} aria-hidden="true"/><span>تسوق حسب القسم</span><ChevronLeft size={16} aria-hidden="true" className={homeCategoriesOpen?"-rotate-90":""}/>
+          <button type="button" aria-expanded={homeCategoriesOpen} aria-controls="home-category-list" onClick={()=>setHomeCategoriesOpen(open=>!open)} className="flex min-h-14 w-full max-w-md items-center gap-3 rounded-2xl border border-[#e4cce3] bg-[#f5e4f8] px-5 py-3 text-base font-black text-[#5b2c60] shadow-sm">
+            <LayoutGrid size={22} aria-hidden="true"/><span>تسوّق حسب القسم</span><ChevronLeft size={18} aria-hidden="true" className={`ms-auto ${homeCategoriesOpen?"-rotate-90":""}`}/>
           </button>
+          {!homeCategoriesOpen&&categories.length>0&&<div className="mt-2 grid max-w-md grid-cols-4 gap-1.5">
+            {categories.slice(0,4).map(c=><button type="button" key={c.id} onClick={()=>{resetProductFilters();filterCategory(c.id)}} className="flex min-h-16 min-w-0 flex-col items-center justify-center gap-1 rounded-xl border border-[#eee1ec] bg-white px-1 py-2 text-center text-xs font-semibold leading-tight">
+              {c.imageUrl?<img loading="lazy" src={c.imageUrl} alt="" className="size-7 rounded-md object-cover"/>:<span aria-hidden="true" className="text-xl leading-none">{c.icon||"🧸"}</span>}
+              <span className="break-words">{c.name}</span>
+            </button>)}
+          </div>}
           <div id="home-category-list" hidden={!homeCategoriesOpen} className="mt-2 max-h-[min(45dvh,22rem)] max-w-md overflow-y-auto overscroll-y-contain rounded-xl border border-[#eadfd2] bg-white p-1 shadow-sm">
             <button type="button" onClick={()=>{setHomeCategoriesOpen(false);go("all")}} className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-start text-sm font-bold hover:bg-[#fff4fa]"><ShoppingBag size={18} aria-hidden="true"/>كل المنتجات</button>
             {categories.length ? categories.map(c=><button type="button" key={c.id} onClick={()=>{setHomeCategoriesOpen(false);resetProductFilters();filterCategory(c.id)}} className="flex min-h-11 w-full items-center gap-2 border-t border-[#f2e8ed] px-3 py-2 text-start text-sm hover:bg-[#fff4fa]">

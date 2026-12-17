@@ -1,4 +1,5 @@
 "use client";
+import {CatalogBackupSettings} from "@/components/catalog-backup-settings";
 import {ShopFontSettings} from "@/components/shop-font";
 import "./access.css";
 import {QuantityStepper} from "@/components/quantity-stepper";
@@ -917,6 +918,7 @@ function SettingsForm({ settings, setSettings, save }: any) {
           </section>
         </div>
       </details>
+      <CatalogBackupSettings/>
       <div className="settings-heading flex justify-between">
         <h2 className="text-3xl font-black">الإعدادات</h2>
         <div className="flex gap-2">

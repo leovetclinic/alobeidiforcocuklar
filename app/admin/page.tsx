@@ -833,6 +833,26 @@ function Filters({
   );
 }
 function SettingsForm({ settings, setSettings, save }: any) {
+  const [introBusy, setIntroBusy] = useState(false);
+  const [introNotice, setIntroNotice] = useState("");
+  async function saveIntro(value: "modern" | "classic") {
+    setIntroBusy(true);
+    setIntroNotice("");
+    try {
+      const response = await fetch("/api/settings", {
+        method: "PUT",
+        headers: {"content-type": "application/json"},
+        body: JSON.stringify({storeIntroAppearance: value}),
+      });
+      if (!response.ok) throw new Error();
+      setSettings((current: Record<string,string>)=>({...current, storeIntroAppearance: value}));
+      setIntroNotice("تم حفظ شكل شاشة الدخول.");
+    } catch {
+      setIntroNotice("تعذّر حفظ شكل شاشة الدخول.");
+    } finally {
+      setIntroBusy(false);
+    }
+  }
   const [passwordMessage,setPasswordMessage]=useState("");
   const [navCategories,setNavCategories]=useState<Cat[]>([]);
   useEffect(()=>{fetch("/api/categories?admin=1").then(r=>r.json()).then(x=>setNavCategories(x.categories||[])).catch(()=>{})},[]);
@@ -881,9 +901,22 @@ function SettingsForm({ settings, setSettings, save }: any) {
   ];
   return (
     <>
+      <details className="mb-4 rounded-2xl border border-violet-100 bg-white p-4">
+        <summary className="cursor-pointer py-2 text-lg font-black">المظهر والخطوط</summary>
+        <div className="mt-3">
       <AppearanceSettings/>
       <ShopFontSettings value={settings.shopFont} onSaved={font=>setSettings((current: Record<string,string>)=>({...current,shopFont:font}))}/>
       <CustomerAppearanceSettings settings={settings} onChange={setSettings}/>
+          <section className="rounded-2xl border p-4">
+            <label htmlFor="store-intro-appearance" className="mb-2 block font-black">شاشة دخول المتجر</label>
+            <select id="store-intro-appearance" className="input" value={settings.storeIntroAppearance==="classic"?"classic":"modern"} disabled={introBusy} onChange={event=>void saveIntro(event.target.value==="classic"?"classic":"modern")}>
+              <option value="modern">التصميم الجديد</option>
+              <option value="classic">الرجوع للشكل القديم</option>
+            </select>
+            <p role="status" className="mt-2 text-sm">{introBusy?"جاري الحفظ…":introNotice}</p>
+          </section>
+        </div>
+      </details>
       <div className="settings-heading flex justify-between">
         <h2 className="text-3xl font-black">الإعدادات</h2>
         <div className="flex gap-2">

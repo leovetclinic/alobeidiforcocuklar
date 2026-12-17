@@ -147,7 +147,7 @@ function ProductImage({
     </div>
   );
 }
-export default function Storefront() {
+export default function Storefront({classicIntro = false}: {classicIntro?: boolean}) {
   const [visibleCount,setVisibleCount]=useState(24);
   const [filtersOpen,setFiltersOpen]=useState(false);
   const [quantities,setQuantities]=useState<Record<number,number>>({});
@@ -314,6 +314,7 @@ export default function Storefront() {
     if(item.action==="tracking") return scrollToSection("track-order",0);
     if(item.action==="category"&&item.target) return filterCategory(+item.target);
   }
+  if (loading && !classicIntro) return <div dir="rtl" role="status" className="fixed inset-0 z-[200] grid place-items-center bg-gradient-to-br from-[#fce6f0] via-[#fff9fb] to-[#eaddfb] px-6 text-center text-[#592e60]"><div className="w-full max-w-sm rounded-[2rem] border-2 border-white bg-white/75 px-6 py-9 shadow-xl"><img src="/favicon.jpg" alt="" className="mx-auto size-24 rounded-full border-4 border-white object-cover shadow-md"/><p className="mt-5 text-xl font-black">العبيدي لأناقة طفلك</p><p className="mt-2 text-sm">لحظات ونفتح لك المتجر</p><div aria-hidden="true" className="mt-5 flex justify-center gap-2"><span className="size-2.5 rounded-full bg-[#be78c4] motion-safe:animate-bounce"/><span className="size-2.5 rounded-full bg-[#d193b0] motion-safe:animate-bounce [animation-delay:120ms]"/><span className="size-2.5 rounded-full bg-[#9ebac7] motion-safe:animate-bounce [animation-delay:240ms]"/></div></div></div>;
   if (loading) return <div dir="rtl" className="fixed inset-0 z-[200] grid place-items-center overflow-hidden bg-[#fff9f6] px-6 text-center text-[#65585b]"><div className="mx-auto w-full max-w-sm"><img src="/favicon.jpg" className="mx-auto size-28 rounded-full border-4 border-white object-cover shadow-lg sm:size-32" alt="شعار العبيدي لأناقة طفلك"/><b className="mt-5 block text-xl tracking-[.18em] sm:text-2xl">ALOBEIDI</b><div className="my-4 flex justify-center gap-3"><i className="size-3 animate-bounce rounded-full bg-[#c9d9bd]"/><i className="size-3 animate-bounce rounded-full bg-[#b7dbea] [animation-delay:150ms]"/><i className="size-3 animate-bounce rounded-full bg-[#e8b7c5] [animation-delay:300ms]"/></div><p className="mx-auto max-w-xs text-base font-bold leading-8 sm:text-lg">نجهز لك المتجر بلمسة ناعمة وسريعة.. يرجى الانتظار لطفاً</p></div></div>;
   return (
     <div

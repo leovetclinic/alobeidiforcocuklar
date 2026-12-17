@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import {ShopFont} from "@/components/shop-font";
 
 export const viewport: Viewport = {
   themeColor: "#d58fa7",
@@ -24,6 +25,7 @@ export default function RootLayout({
   return (
     <html lang="ar" dir="rtl">
       <body className="antialiased">
+        <ShopFont />
         {children}
 
       </body>

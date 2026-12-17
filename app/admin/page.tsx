@@ -1,4 +1,5 @@
 "use client";
+import {ShopFontSettings} from "@/components/shop-font";
 import "./access.css";
 import {QuantityStepper} from "@/components/quantity-stepper";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
@@ -881,6 +882,7 @@ function SettingsForm({ settings, setSettings, save }: any) {
   return (
     <>
       <AppearanceSettings/>
+      <ShopFontSettings value={settings.shopFont} onSaved={font=>setSettings((current: Record<string,string>)=>({...current,shopFont:font}))}/>
       <CustomerAppearanceSettings settings={settings} onChange={setSettings}/>
       <div className="settings-heading flex justify-between">
         <h2 className="text-3xl font-black">الإعدادات</h2>

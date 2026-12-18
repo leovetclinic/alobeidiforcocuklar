@@ -941,7 +941,18 @@ function OrderTracking({candy=false}:{candy?:boolean}){
       <form onSubmit={e=>{e.preventDefault();void track();}} className="customer-track-form"><label><span><ScanLine size={16}/> رقم الطلب</span><input required value={orderNumber} onChange={e=>setOrderNumber(e.target.value)} placeholder="ALB-…" dir="ltr" className="input"/></label><label><span><Phone size={16}/> رقم الهاتف</span><input required type="tel" inputMode="tel" value={phone} onChange={e=>setPhone(e.target.value)} placeholder="07xx xxx xxxx" dir="ltr" className="input"/></label><button disabled={busy} className="customer-primary"><PackageSearch size={18}/>{busy?"جاري البحث…":"عرض حالة الطلب"}</button></form>
       {error&&<p role="alert" className="customer-panel-error">{error}</p>}
       {order&&<div className="customer-tracked-result"><div className="customer-tracked-summary"><div><small>رقم الطلب</small><b dir="auto">{order.orderNumber}</b></div><span>{order.status==="delivered"?"تم التوصيل":order.status==="shipping"?"في الطريق إليك":"جاري تجهيز طلبك"}</span><strong>{money(order.total)}</strong></div>
-        <ol className="customer-tracking-steps">{steps.map((step,i)=>{const Icon=step.icon;return <li key={step.id} data-complete={i<=active} aria-current={i===active?"step":undefined}><span><Icon size={23}/></span><b>{step.label}</b>{i===active&&<small>المرحلة الحالية</small>}</li>})}</ol>
+        <><style>{`
+          @keyframes tracking-box-motion { 0%,65%,100% { transform:translateY(0) rotate(0); } 25% { transform:translateY(-3px) rotate(-9deg); } 45% { transform:translateY(-1px) rotate(6deg); } }
+          @keyframes tracking-truck-motion { 0%,70%,100% { transform:translateX(0); } 25% { transform:translateX(4px); } 48% { transform:translateX(-4px); } }
+          @keyframes tracking-check-motion { 0%,70%,100% { transform:scale(1); } 26% { transform:scale(1.23); } 48% { transform:scale(.95); } }
+          @media (prefers-reduced-motion: no-preference) {
+            .customer-tracking-steps [data-complete="true"][data-stage] svg { animation:var(--stage-motion) 2.2s ease-in-out 2; }
+            .customer-tracking-steps [data-stage="pending"] { --stage-motion:tracking-box-motion; }
+            .customer-tracking-steps [data-stage="shipping"] { --stage-motion:tracking-truck-motion; }
+            .customer-tracking-steps [data-stage="delivered"] { --stage-motion:tracking-check-motion; }
+            .customer-tracking-steps [aria-current="step"][data-stage] svg { animation-iteration-count:infinite; }
+          }
+        `}</style><ol className="customer-tracking-steps">{steps.map((step,i)=>{const Icon=step.icon;return <li key={step.id} data-stage={step.id} data-complete={i<=active} aria-current={i===active?"step":undefined}><span><Icon size={23}/></span><b>{step.label}</b>{i===active&&<small>المرحلة الحالية</small>}</li>})}</ol></>
         <div className="customer-tracked-items">{order.items.filter(item=>item.status!=="rejected").map((item,i)=><div key={i}>{item.imageUrl?<img src={item.imageUrl} alt={item.productName} loading="lazy"/>:<span className="customer-tracked-placeholder"><ShoppingBag size={24}/></span>}<div><b>{item.productName}</b><small>{[item.colorName,item.size,item.age].filter(Boolean).join(" · ")}</small><small dir="auto">{item.productCode}</small></div><span>×{item.quantity}</span></div>)}</div>
       </div>}
     </div>

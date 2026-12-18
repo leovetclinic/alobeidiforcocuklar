@@ -531,3 +531,21 @@
 
 /* Center landscape videos in the banner stage on phones. */
 @media(max-width:767px){.store-candy .campaign-stage .campaign-slide:has(video){align-items:center}}
+
+/* Decorative movement does not change an icon's layout or existing rotation. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes storefront-icon-float {
+    0%, 62%, 100% { translate: 0 0; }
+    23% { translate: 0 -2.5px; }
+    41% { translate: 0 -1px; }
+  }
+
+  .store-theme :is(svg, .customer-icon-motion):not(.customer-tracking-steps *, .baby-parade *) {
+    animation: storefront-icon-float 3.6s ease-in-out infinite;
+    animation-delay: var(--storefront-icon-phase, 0ms);
+  }
+
+  .store-theme :is(button, a, li):nth-child(even) {
+    --storefront-icon-phase: -850ms;
+  }
+}

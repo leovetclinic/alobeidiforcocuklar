@@ -405,7 +405,7 @@ export default function Storefront({classicIntro = false}: {classicIntro?: boole
               <button aria-expanded={menuCategoriesOpen} aria-controls="mobile-menu-categories" onClick={()=>setMenuCategoriesOpen(x=>!x)} className="flex items-center justify-between rounded-2xl border bg-white px-5 py-4"><span>الأقسام</span><ChevronLeft className={`transition-transform duration-300 ${menuCategoriesOpen?"-rotate-90":""}`}/></button>
               <div id="mobile-menu-categories" className={menuCategoriesOpen?"grid gap-2":"hidden"}>
                 <button onClick={()=>{setMobileMenuOpen(false);go("all")}} className="rounded-xl bg-[#f8dce6]/70 px-5 py-3 text-base">كل المنتجات</button>
-                {categories.map(c=><button key={c.id} onClick={()=>{setMobileMenuOpen(false);filterCategory(c.id)}} className="flex items-center gap-3 rounded-xl border bg-white px-5 py-3 text-base"><span className="text-xl">{c.icon||"🧸"}</span><span>{c.name}</span></button>)}
+                {categories.map(c=><button key={c.id} onClick={()=>{setMobileMenuOpen(false);filterCategory(c.id)}} className="flex items-center gap-3 rounded-xl border bg-white px-5 py-3 text-base"><span className="customer-icon-motion text-xl">{c.icon||"🧸"}</span><span>{c.name}</span></button>)}
               </div>
               <button onClick={()=>{setMobileMenuOpen(false);go("offers")}} className="rounded-2xl border bg-white px-5 py-4">العروض</button>
               <button onClick={()=>{setMobileMenuOpen(false);scrollToSection("track-order", 150)}} className="rounded-2xl border bg-white px-5 py-4">تتبع الطلب</button>
@@ -484,7 +484,7 @@ export default function Storefront({classicIntro = false}: {classicIntro?: boole
           </button>
           {!homeCategoriesOpen&&categories.length>0&&<div role="region" aria-label="الأقسام — اسحب يمين ويسار" tabIndex={0} className="flex w-full min-w-0 snap-x gap-1.5 overflow-x-auto overscroll-x-contain pb-1">
             {categories.map(c=><button type="button" key={c.id} onClick={()=>{resetProductFilters();filterCategory(c.id)}} className="flex min-h-16 w-[26%] min-w-[4.5rem] shrink-0 snap-start lg:w-36 flex-col items-center justify-center gap-1 rounded-xl border border-[#eee1ec] bg-white px-1 py-2 text-center text-xs font-semibold leading-tight">
-              {c.imageUrl?<img loading="lazy" src={c.imageUrl} alt="" className="size-7 rounded-md object-cover"/>:<span aria-hidden="true" className="text-xl leading-none">{c.icon||"🧸"}</span>}
+              {c.imageUrl?<img loading="lazy" src={c.imageUrl} alt="" className="customer-icon-motion size-7 rounded-md object-cover"/>:<span aria-hidden="true" className="customer-icon-motion text-xl leading-none">{c.icon||"🧸"}</span>}
               <span className="break-words">{c.name}</span>
             </button>)}
           </div>}
@@ -492,7 +492,7 @@ export default function Storefront({classicIntro = false}: {classicIntro?: boole
           <div id="home-category-list" hidden={!homeCategoriesOpen} className="mt-2 max-h-[min(45dvh,22rem)] max-w-md lg:max-w-none overflow-y-auto overscroll-y-contain rounded-xl border border-[#eadfd2] bg-white p-1 shadow-sm">
             <button type="button" onClick={()=>{setHomeCategoriesOpen(false);go("all")}} className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-start text-sm font-bold hover:bg-[#fff4fa]"><ShoppingBag size={18} aria-hidden="true"/>كل المنتجات</button>
             {categories.length ? categories.map(c=><button type="button" key={c.id} onClick={()=>{setHomeCategoriesOpen(false);resetProductFilters();filterCategory(c.id)}} className="flex min-h-11 w-full items-center gap-2 border-t border-[#f2e8ed] px-3 py-2 text-start text-sm hover:bg-[#fff4fa]">
-              {c.displayMode==="image"&&c.imageUrl?<img loading="lazy" src={c.imageUrl} alt="" className="size-6 shrink-0 rounded object-cover"/>:c.displayMode!=="text"?<span aria-hidden="true" className="w-6 shrink-0 text-center">{c.icon||"🧸"}</span>:null}
+              {c.displayMode==="image"&&c.imageUrl?<img loading="lazy" src={c.imageUrl} alt="" className="customer-icon-motion size-6 shrink-0 rounded object-cover"/>:c.displayMode!=="text"?<span aria-hidden="true" className="customer-icon-motion w-6 shrink-0 text-center">{c.icon||"🧸"}</span>:null}
               <span>{c.name}</span>
               {c.parentId&&<small className="ms-auto text-stone-500">{categories.find(parent=>parent.id===c.parentId)?.name}</small>}
             </button>) : <p className="p-3 text-sm text-stone-600">{categoriesFailed ? "تعذّر تحميل الأقسام. حدّث الصفحة وحاول مرة ثانية." : "الأقسام تظهر هنا بعد إضافتها."}</p>}
@@ -620,7 +620,7 @@ export default function Storefront({classicIntro = false}: {classicIntro?: boole
           if (!sectionProducts.length) return null;
           return <section key={c.id} className="mx-auto max-w-7xl px-4 py-8">
             <div className="mb-4 flex items-end justify-between gap-3">
-              <div><p className="text-sm font-bold text-[#b3797f]">{c.icon} تسوقي حسب القسم</p><h2 className="text-3xl font-black">{c.name}</h2></div>
+              <div><p className="text-sm font-bold text-[#b3797f]"><span className="customer-icon-motion inline-block" aria-hidden="true">{c.icon}</span> تسوقي حسب القسم</p><h2 className="text-3xl font-black">{c.name}</h2></div>
               <button onClick={()=>filterCategory(c.id)} className="inline-flex items-center gap-1 font-bold text-[#b56d86]">عرض الكل <ChevronLeft size={18}/></button>
             </div>
             <div className="mb-4 flex flex-wrap gap-2">{categories.filter((x)=>x.parentId===c.id).map((x)=><button key={x.id} onClick={()=>filterCategory(x.id)} className="rounded-full border bg-white px-4 py-2 text-sm font-bold">{x.name}</button>)}</div>

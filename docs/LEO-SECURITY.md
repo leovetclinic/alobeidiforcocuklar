@@ -1,6 +1,6 @@
 # LEO Security deployment
 
-This update adds the manager-only security panel inside Clinic Settings. It tracks active browser sessions, server-side revocation, authentication events and a three-attempt/15-minute account limit with per-account source buckets. The WhatsApp contact is +9647706587142. It does not send SMS.
+This update adds the manager-only security panel inside Clinic Settings. It tracks active browser sessions, server-side revocation, authentication events and a three-attempt/15-minute account limit. The WhatsApp contact is +9647706587142. It does not send SMS.
 
 Both repositories must deploy together. Existing clinic, product, order and accounting tables are unchanged. New `leo_security_*` tables are created on demand. Existing password hashing remains on the server; no password or password hash is returned by the new APIs.
 

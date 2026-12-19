@@ -17,7 +17,7 @@ export function deviceInfo(headers:Headers){const ua=headers.get('User-Agent')||
 export async function event(db:SecurityDB,action:string,username:string,headers:Headers,target=''){await setup(db);const {device,ip}=deviceInfo(headers);await db.prepare('INSERT INTO leo_security_events(id,at,action,username,device,ip,target) VALUES(?,?,?,?,?,?,?)').bind(crypto.randomUUID(),Date.now(),action,username.slice(0,80),device,ip,target.slice(0,100)).run()}
 export async function reserveLogin(db:SecurityDB,username:string,headers:Headers){
  await setup(db);const now=Date.now(),until=now+LOCK_MS;
- const keys=await Promise.all([`account:${username.trim().normalize('NFKC').toLowerCase()}`,`ip:${deviceInfo(headers).ip}`].map(tokenHash));
+ const keys=await Promise.all([`account:${username.trim().normalize('NFKC').toLowerCase()}`,`source:${username.trim().normalize('NFKC').toLowerCase()}:${deviceInfo(headers).ip}`].map(tokenHash));
  const reserved=await Promise.all(keys.map(k=>db.prepare('INSERT INTO leo_security_attempts(id,attempts,until_at) VALUES(?,1,?) ON CONFLICT(id) DO UPDATE SET attempts=CASE WHEN until_at<=? THEN 1 ELSE attempts+1 END,until_at=CASE WHEN until_at<=? THEN excluded.until_at ELSE until_at END WHERE until_at<=? OR attempts<3 RETURNING attempts,until_at').bind(k,until,now,now,now).first<{attempts:number;until_at:number}>()));
  const rows=await Promise.all(keys.map(k=>db.prepare('SELECT attempts,until_at FROM leo_security_attempts WHERE id=?').bind(k).first<{attempts:number;until_at:number}>()));
  return{keys,allowed:reserved.every(Boolean),attempts:Math.max(...rows.map(r=>r?.attempts||0)),retryAfter:Math.max(1,Math.ceil((Math.max(...rows.map(r=>r?.until_at||until))-now)/1000))};

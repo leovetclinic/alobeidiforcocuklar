@@ -1,3 +1,4 @@
+import { SourceShortcutGuard } from "./source-shortcut-guard";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import {ShopFont} from "@/components/shop-font";
@@ -24,7 +25,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ar" dir="rtl">
-      <body className="antialiased">
+      <body className="antialiased"><SourceShortcutGuard />
         <ShopFont />
         {children}
 

@@ -127,8 +127,11 @@ export default function Admin() {
     setOrders(o.orders || []);
     void offlineStore().then(async store=>{if(!(await store.pending()).some((x:any)=>x.status==='pending'))await store.putState('catalog',{products:p.products||[],savedAt:Date.now()});await store.putState('dashboard-settings',s);window.dispatchEvent(new Event('camera-offline-ready'));}).catch(()=>{});
   }
+  const [blockedUntil,setBlockedUntil]=useState(0),[loginNow,setLoginNow]=useState(Date.now()),[contactPhone,setContactPhone]=useState("");
+  useEffect(()=>{if(!blockedUntil)return;const t=setInterval(()=>setLoginNow(Date.now()),1000);return()=>clearInterval(t)},[blockedUntil]);
   async function login(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if(blockedUntil>Date.now())return;
     const d = new FormData(e.currentTarget),
       r = await fetch("/api/auth/login", {
         method: "POST",
@@ -142,7 +145,7 @@ export default function Admin() {
       const next = new URLSearchParams(location.search).get("next");
       if (next?.startsWith("/admin/")) location.href = next;
       else { setAuth(true); load(); }
-    } else setNotice((await r.json()).error);
+    } else {const x=await r.json();setNotice(x.error);if(r.status===429){setBlockedUntil(Date.now()+Number(x.retryAfter||900)*1000);setLoginNow(Date.now());setContactPhone(x.contactPhone||"");}}
   }
   const pendingUploads = useRef(0);
   const [uploading, setUploading] = useState(false);
@@ -279,7 +282,8 @@ export default function Admin() {
           <label htmlFor="admin-password">كلمة المرور</label>
           <input id="admin-password" name="password" required type="password" autoComplete="current-password" placeholder="اكتب كلمة المرور" className="input"/>
           {notice&&<p role="alert" className="access-error">{notice}</p>}
-          <button className="access-submit"><LogIn size={20}/> دخول لوحة الإدارة</button>
+          {blockedUntil>loginNow&&<p role="status">المحاولات موقوفة: {Math.ceil((blockedUntil-loginNow)/1000)} ثانية. {contactPhone&&<a href={`https://wa.me/${contactPhone}`} target="_blank" rel="noopener noreferrer">راسل المدير</a>}</p>}
+          <button disabled={blockedUntil>loginNow} className="access-submit"><LogIn size={20}/> دخول لوحة الإدارة</button>
           <small className="access-caption">منتجاتك، مخزونك ومبيعاتك… كلها بمكان واحد ♡</small>
         </form>
       </main>
@@ -310,6 +314,7 @@ export default function Admin() {
           <button type="button" aria-label="فتح التنبيهات والنواقص" onClick={()=>setAlertsOpen(true)} className="relative rounded-full bg-white/10 p-2"><Bell/>{alerts>0&&<b className="absolute -left-2 -top-2 grid size-6 place-items-center rounded-full bg-red-500 text-xs text-white">{alerts}</b>}</button>
         </div>
         <div className="mt-5 grid gap-2">
+          <button type="button" className="rounded-xl bg-white/10 p-3 text-right" onClick={async()=>{const r=await fetch("/api/auth/logout",{method:"POST"});if(r.ok)location.replace("/admin");else setNotice("تعذّر تسجيل الخروج، تحقّق من الاتصال")}}>تسجيل خروج</button>
           <a
             href="/"
             target="_blank"
@@ -1060,4 +1065,5 @@ function Center({ children }: { children: React.ReactNode }) {
     </div>
   );
 }
+
 

@@ -1,0 +1,3 @@
+'use client';
+import {useEffect} from 'react';
+export function SecuritySessionMonitor(){useEffect(()=>{let wasAuthenticated=false;async function check(){if(!navigator.onLine)return;try{const r=await fetch('/api/auth/me',{cache:'no-store'});if(!r.ok)return;const x=await r.json();if(x.authenticated)wasAuthenticated=true;else if(wasAuthenticated){wasAuthenticated=false;location.replace('/admin?sessionExpired=1')}}catch{}}void check();const timer=setInterval(()=>void check(),30000);window.addEventListener('focus',check);window.addEventListener('online',check);return()=>{clearInterval(timer);window.removeEventListener('focus',check);window.removeEventListener('online',check)}},[]);return null}

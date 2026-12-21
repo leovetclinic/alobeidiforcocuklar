@@ -21,7 +21,7 @@ export async function POST(req:Request) {
  for(const item of x.items){if(!Number.isSafeInteger(item.variantId)||!Number.isSafeInteger(item.quantity)||item.quantity<1||item.quantity>10000)return Response.json({error:'كمية غير صحيحة'},{status:400});quantities.set(item.variantId,(quantities.get(item.variantId)||0)+item.quantity);}
  const items=[];const pricing=await getDiscountPricing();
  for(const [id,quantity] of quantities){
- const row:any=await env.DB.prepare('SELECT v.id,v.stock,v.color_name,v.size,p.id AS product_id,p.category_id,p.name,p.sku,p.price,p.cost FROM variants v JOIN products p ON p.id=v.product_id WHERE v.id=? AND v.active=1 AND p.active=1').bind(id).first();
+ const row:any=await env.DB.prepare('SELECT v.id,v.stock,v.color_name,v.size,p.id AS product_id,p.category_id,p.name,p.sku,p.price,p.cost,(SELECT vi.image_url FROM variant_images vi WHERE vi.variant_id=v.id ORDER BY vi.is_main DESC,vi.sort_order,vi.id LIMIT 1) AS image_url FROM variants v JOIN products p ON p.id=v.product_id WHERE v.id=? AND v.active=1 AND p.active=1').bind(id).first();
  if(!row||row.stock<quantity)return Response.json({error:'المخزون غير كافٍ، حدّث القائمة وراجع الكميات'},{status:409});
  const original=x.items.find((i:any)=>i.variantId===id);
  const price=original.unitPrice===undefined?pricing({id:row.product_id,categoryId:row.category_id,price:row.price}).salePrice:Number(original.unitPrice),cost=original.unitCost===undefined?row.cost:Number(original.unitCost);

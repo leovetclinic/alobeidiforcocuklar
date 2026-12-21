@@ -6,7 +6,7 @@ import {Dialog,DialogContent,DialogDescription,DialogHeader,DialogTitle} from "@
 const days=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
 const weekday=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 const zone="Asia/Baghdad";
-const clock=new Intl.DateTimeFormat("ar-IQ",{timeZone:zone,hour:"numeric",minute:"2-digit",hour12:true});
+const clock=new Intl.DateTimeFormat("ar-IQ",{timeZone:zone,numberingSystem:"latn",hour:"numeric",minute:"2-digit",hour12:true});
 const calendar=new Intl.DateTimeFormat("en-GB",{timeZone:zone,weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
 const labelTime=(time:string)=>clock.format(new Date("2026-01-01T"+time+":00+03:00"));
 const validTime=(value:unknown):value is string=>typeof value==="string"&&/^([01]\d|2[0-3]):[0-5]\d$/.test(value);
@@ -20,7 +20,7 @@ function read(raw?:string):Config {
 }
 function useClock(){
  const [now,setNow]=useState<Date|null>(null);
- useEffect(()=>{const update=()=>setNow(new Date());update();const timer=setInterval(update,1000);return()=>clearInterval(timer);},[]);
+ useEffect(()=>{const update=()=>setNow(new Date());update();const timer=setInterval(update,5000);return()=>clearInterval(timer);},[]);
  return now;
 }
 function today(config:Config,now:Date){
@@ -41,12 +41,13 @@ export function StoreHoursBanner({value}:{value?:string}){
 function MovingHours({config:c}:{config:Config}){
  const now=useClock();
  const t=now?today(c,now):null;
- const automatic=t&&now?`الآن ${clock.format(now)} بتوقيت بغداد • ${days[t.index]}: ${hours(t.slot)} • ${t.isOpen?"مفتوح الآن":"مغلق الآن"}`:"أوقات دوام العبيدي • بتوقيت بغداد";
+ const automatic=t?`أوقات الدوام • ${days[t.index]}: ${hours(t.slot)}`:"أوقات دوام العبيدي";
  const text=c.mode==="custom"?c.text:c.mode==="both"?[c.text.trim(),automatic].filter(Boolean).join(" • "):automatic;
  const [r,g,b]=c.color.slice(1).match(/../g)!.map(v=>parseInt(v,16));
- return <div dir="ltr" className="overflow-hidden py-1.5 text-xs font-bold sm:text-sm" style={{background:c.transparent?"transparent":c.color,color:c.transparent||.299*r+.587*g+.114*b>150?"#41253d":"#fff"}}>
+ return <div dir="ltr" className="flex flex-row-reverse items-center gap-2 py-1.5 pe-3 text-xs font-bold sm:text-sm" style={{background:c.transparent?"transparent":c.color,color:c.transparent||.299*r+.587*g+.114*b>150?"#41253d":"#fff"}}>
   <style>{`@keyframes alobeidi-hours-scroll{from{transform:translateX(-50%)}to{transform:translateX(0)}}.alobeidi-hours-track{display:flex;width:max-content;animation:alobeidi-hours-scroll 25s linear infinite}.alobeidi-hours-track span{min-width:100vw;padding-inline:1rem;text-align:center}@media(prefers-reduced-motion:reduce){.alobeidi-hours-track{display:block;animation:none;width:auto}.alobeidi-hours-track span{display:block;min-width:0}.alobeidi-hours-track span[aria-hidden]{display:none}}`}</style>
-  <div className="alobeidi-hours-track"><span dir="rtl">{text}</span><span dir="rtl" aria-hidden="true">{text}</span></div>
+  {t&&<span role="img" aria-label={t.isOpen?"مفتوح الآن":"مغلق الآن"} title={t.isOpen?"مفتوح الآن":"مغلق الآن"} className={`size-2.5 shrink-0 rounded-full ring-1 ring-white ${t.isOpen?"bg-green-600":"bg-red-600"}`}/>}
+  <div className="min-w-0 flex-1 overflow-hidden"><div className="alobeidi-hours-track"><span dir="rtl">{text}</span><span dir="rtl" aria-hidden="true">{text}</span></div></div>
  </div>;
 }
 export function StoreHoursDialog({open,onChange,value}:{open:boolean;onChange:(open:boolean)=>void;value?:string}){
@@ -60,7 +61,7 @@ export function StoreHoursDialog({open,onChange,value}:{open:boolean;onChange:(o
 function HoursTable({value}:{value?:string}){
  const c=read(value),now=useClock(),t=now?today(c,now):null;
  return <div>
-  {t&&now&&<p className="mb-3 rounded-xl bg-violet-50 p-3 text-sm font-bold">{days[t.index]} • {clock.format(now)} • {t.isOpen?"مفتوح الآن":"مغلق الآن"}</p>}
+  {t&&now&&<p className="mb-3 rounded-xl bg-violet-50 p-3 text-sm font-bold">{days[t.index]} • {t.isOpen?"مفتوح الآن":"مغلق الآن"}</p>}
   <ul>{days.map((day,i)=><li key={day} className={`flex justify-between gap-2 rounded-lg px-3 py-2 text-sm ${t?.index===i?"bg-pink-100 font-bold":""}`}><span>{day}</span><span>{hours(c.week[i])}</span></li>)}</ul>
  </div>;
 }
@@ -90,7 +91,7 @@ export function StoreHoursSettings({value,onSaved}:{value?:string;onSaved:(value
    <label><input type="checkbox" checked={draft.week[i].closed} onChange={e=>update(i,{closed:e.target.checked})}/> مغلق</label>
   </div>)}
   <label className="block"><input type="checkbox" checked={draft.show} onChange={e=>setDraft({...draft,show:e.target.checked})}/> عرض الشريط تحت البحث</label>
-  <label className="block">محتوى الشريط<select className="input" value={draft.mode} onChange={e=>setDraft({...draft,mode:e.target.value as Config["mode"]})}><option value="auto">الوقت والدوام تلقائياً</option><option value="custom">نص أكتبه بنفسي</option><option value="both">النص والوقت معاً</option></select></label>
+  <label className="block">محتوى الشريط<select className="input" value={draft.mode} onChange={e=>setDraft({...draft,mode:e.target.value as Config["mode"]})}><option value="auto">الدوام تلقائياً</option><option value="custom">نص أكتبه بنفسي</option><option value="both">النص والدوام معاً</option></select></label>
   {draft.mode!=="auto"&&<label className="block">نص الشريط<input className="input" value={draft.text} maxLength={240} onChange={e=>setDraft({...draft,text:e.target.value})}/></label>}
   <div className="flex flex-wrap items-center gap-3"><label>لون الشريط <input type="color" value={draft.color} disabled={draft.transparent} onChange={e=>setDraft({...draft,color:e.target.value})}/></label>
   <label><input type="checkbox" checked={draft.transparent} onChange={e=>setDraft({...draft,transparent:e.target.checked})}/> خلفية شفافة</label></div>

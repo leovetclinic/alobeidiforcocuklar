@@ -1,4 +1,5 @@
 "use client";
+import {StoreHoursBanner,StoreHoursDialog} from "@/components/store-hours";
 import {variantColorKey} from "@/lib/variant-color-key";
 import "@/components/storefront-candy.css";
 import {BabyParade} from "@/components/baby-parade";
@@ -174,6 +175,7 @@ export default function Storefront({classicIntro = false}: {classicIntro?: boole
     [mobileMenuOpen, setMobileMenuOpen] = useState(false),
     [bottomActive, setBottomActive] = useState(""),
     [menuCategoriesOpen, setMenuCategoriesOpen] = useState(false),
+    [hoursOpen, setHoursOpen] = useState(false),
     [homeCategoriesOpen, setHomeCategoriesOpen] = useState(false),
     [effects, setEffects] = useState<SeasonalEffect[]>([]),
     [effectsDisabled, setEffectsDisabled] = useState(false),
@@ -350,6 +352,7 @@ export default function Storefront({classicIntro = false}: {classicIntro?: boole
             >
               {candy&&<LayoutGrid size={18}/>}الأقسام
             </button>
+            <button onClick={()=>setHoursOpen(true)}><Clock3 size={18}/> أوقات الدوام</button>
             <button onClick={() => go("offers")}>{candy&&<Tags size={18}/>}العروض</button>
             <button onClick={() => scrollToSection("track-order")}>{candy&&<Truck size={18}/>}تتبع الطلب</button>
             {sizeGuideRows.length>0&&<button onClick={()=>setSizeGuideOpen(true)}>{candy&&<Ruler size={18}/>}دليل المقاسات</button>}
@@ -393,7 +396,9 @@ export default function Storefront({classicIntro = false}: {classicIntro?: boole
             </div>
           )}
         </div>
-              </header>
+        <StoreHoursBanner value={store.storeHours}/>
+      </header>
+      <StoreHoursDialog open={hoursOpen} onChange={setHoursOpen} value={store.storeHours}/>
       {mobileMenuOpen&&<div className="mobile-menu-overlay fixed inset-0 z-[100] md:hidden">
           <button aria-label="إغلاق القائمة" onClick={()=>setMobileMenuOpen(false)} className="mobile-menu-backdrop absolute inset-0 bg-[#3c3035]/45 backdrop-blur-[2px]"/>
           <aside className="mobile-menu-drawer absolute inset-y-0 right-0 flex h-[100dvh] w-[82%] max-w-sm flex-col overflow-y-auto overscroll-y-contain touch-pan-y bg-[#fff9fb] p-5 pt-[max(1.25rem,env(safe-area-inset-top))] shadow-2xl">
@@ -761,8 +766,9 @@ export default function Storefront({classicIntro = false}: {classicIntro?: boole
         </div>
         <p className="mx-auto mt-8 max-w-7xl border-t border-white/15 pt-5 text-center text-sm text-white/75">{store.copyright||"© جميع الحقوق محفوظة للعبيدي لأناقة طفلك 2026."}</p>
       </footer>
-      {!detail&&<nav aria-label="التنقل السريع" className="customer-bottom-nav fixed inset-x-0 bottom-0 z-[70] grid rounded-t-[2rem] border-t border-[#eadfd2] bg-[#f1e6dc]/95 px-2 pb-[max(.5rem,env(safe-area-inset-bottom))] pt-2 text-[#65585b] shadow-[0_-8px_30px_rgba(70,55,48,.12)] backdrop-blur md:hidden" style={{gridTemplateColumns:`repeat(${Math.max(1,bottomNavItems.length)},minmax(0,1fr))`}}>
+      {!detail&&<nav aria-label="التنقل السريع" className="customer-bottom-nav fixed inset-x-0 bottom-0 z-[70] grid rounded-t-[2rem] border-t border-[#eadfd2] bg-[#f1e6dc]/95 px-2 pb-[max(.5rem,env(safe-area-inset-bottom))] pt-2 text-[#65585b] shadow-[0_-8px_30px_rgba(70,55,48,.12)] backdrop-blur md:hidden" style={{gridTemplateColumns:`repeat(${bottomNavItems.length+1},minmax(0,1fr))`}}>
         {bottomNavItems.map(item=><button key={item.id} aria-current={(bottomActive||bottomNavItems.find(x=>x.action==="home")?.id)===item.id?"page":undefined} onClick={()=>useBottomItem(item)} className={`${candy&&item.action==="cart"?"customer-cart-nav":""} relative grid place-items-center gap-1 rounded-2xl px-1 py-2 text-[11px] font-black transition-colors duration-200 ${bottomActive===item.id?"bg-white/65 text-[#b56d86]":"text-[#65585b]"}`}><span className="text-[23px] leading-none">{candy?<CustomerNavIcon action={item.action}/>:item.icon||"•"}</span><span className="max-w-full truncate">{item.label}</span>{item.action==="cart"&&cart.length>0&&<b className="absolute left-2 top-1 grid size-5 place-items-center rounded-full bg-[#cf858e] text-[10px] text-white">{candy?cart.reduce((n,item)=>n+item.qty,0):cart.length}</b>}</button>)}
+        <button type="button" onClick={()=>setHoursOpen(true)} className="grid place-items-center gap-1 rounded-2xl px-0.5 py-2 text-[10px] font-black"><Clock3 size={23}/><span>أوقات الدوام</span></button>
       </nav>}
       {!detail&&!purchaseFocused&&<a
         className="fixed bottom-24 left-4 z-[75] grid size-14 place-items-center rounded-full bg-[#25d366] text-white shadow-lg md:bottom-5"
@@ -1100,4 +1106,3 @@ function ModernCampaign({banners,banner:current,style:s,count,index,onChange,sto
     {count>1&&<div className="customer-campaign-navigation"><button aria-label="البنر السابق" onClick={()=>onChange((index-1+count)%count)}><ChevronRight size={18}/></button><div>{Array.from({length:count},(_,i)=><button key={i} aria-label={`عرض البنر ${i+1}`} aria-current={index===i?'true':undefined} onClick={()=>onChange(i)}/>)}</div><button aria-label="البنر التالي" onClick={()=>onChange((index+1)%count)}><ChevronLeft size={18}/></button></div>}
   </article>;
 }
-

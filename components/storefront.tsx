@@ -1,4 +1,5 @@
 "use client";
+import {variantColorKey} from "@/lib/variant-color-key";
 import "@/components/storefront-candy.css";
 import {BabyParade} from "@/components/baby-parade";
 import {ShopIllustration} from "@/components/shop-illustration";
@@ -534,7 +535,7 @@ export default function Storefront({classicIntro = false}: {classicIntro?: boole
                 const soldOut = p.variants.every((x) => x.stock < 1);
                 const colorChoices = Array.from(
                   p.variants.reduce((groups, variant) => {
-                    const key = `${variant.colorName || "بدون لون"}::${variant.colorHex || ""}`;
+                    const key = variantColorKey(variant);
                     const current = groups.get(key);
                     if (!current || (current.stock < 1 && variant.stock > 0) || (!current.images.length && variant.images.length)) {
                       groups.set(key, variant);
@@ -583,11 +584,11 @@ export default function Storefront({classicIntro = false}: {classicIntro?: boole
                       </div>
                       <div className="mt-3 flex min-h-8 flex-wrap items-center gap-2" aria-label="ألوان المنتج">
                         {colorChoices.map((x) => {
-                          const active = v?.colorName === x.colorName && v?.colorHex === x.colorHex;
+                          const active = !!v && variantColorKey(v) === variantColorKey(x);
                           return (
                             <button
                               type="button"
-                              key={`${x.colorName}-${x.colorHex}`}
+                              key={x.id}
                               disabled={x.stock < 1}
                               onClick={() => setSelected((state) => ({ ...state, [p.id]: x.id }))}
                               className={`relative size-8 shrink-0 rounded-full border-2 border-[#8d7b82] shadow-sm transition-transform hover:scale-110 ${active ? "ring-2 ring-[#b56d86] ring-offset-2" : ""} ${x.stock < 1 ? "opacity-30 after:absolute after:inset-x-0 after:top-1/2 after:h-px after:-rotate-45 after:bg-black" : ""}`}
@@ -822,7 +823,7 @@ function ProductDialog({
 
   const colorGroups = Array.from(
     (product?.variants || []).reduce((groups, variant) => {
-      const key = `${variant.colorName || "بدون لون"}::${variant.colorHex || ""}`;
+      const key = variantColorKey(variant);
       const current = groups.get(key);
       if (current) current.variants.push(variant);
       else groups.set(key, { key, colorName: variant.colorName || "بدون لون", colorHex: variant.colorHex, variants: [variant] });

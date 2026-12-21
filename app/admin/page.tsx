@@ -1,4 +1,5 @@
 "use client";
+import {StoreHoursSettings} from "@/components/store-hours";
 import {CatalogBackupSettings} from "@/components/catalog-backup-settings";
 import {ShopFontSettings} from "@/components/shop-font";
 import "./access.css";
@@ -923,6 +924,7 @@ function SettingsForm({ settings, setSettings, save }: any) {
           </section>
         </div>
       </details>
+      <StoreHoursSettings value={settings.storeHours} onSaved={value=>setSettings((current: Record<string,string>)=>({...current,storeHours:value}))}/>
       <CatalogBackupSettings/>
       <div className="settings-heading flex justify-between">
         <h2 className="text-3xl font-black">الإعدادات</h2>
@@ -1065,5 +1067,3 @@ function Center({ children }: { children: React.ReactNode }) {
     </div>
   );
 }
-
-

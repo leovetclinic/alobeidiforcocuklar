@@ -1,4 +1,5 @@
 "use client";
+import {variantColorKey} from "@/lib/variant-color-key";
 import {QuantityStepper} from "@/components/quantity-stepper";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ImagePlus, Plus, Save, Trash2 } from "lucide-react";
@@ -19,30 +20,30 @@ type Variant = {
 type Cat = { id: number; name: string; parentId?: number };
 const sizeOptions = ["0-3 شهر","3-6 شهر","6-9 شهر","9-12 شهر","12-18 شهر","18-24 شهر","24-36 شهر"];
 function groupVariantsByColor(items: Variant[]) {
-  const groups = new Map<string, Variant>();
+  const groups: Variant[] = [];
+  const byColor = new Map<string, Variant[]>();
   for (const item of items || []) {
-    const key = `${item.colorName || ""}::${item.colorHex || ""}`;
     const size = item.size || item.age || "";
-    const current = groups.get(key);
-    if (!current) {
-      groups.set(key, {
-        ...item,
-        size: "",
-        age: "",
-        stock: size ? 0 : Number(item.stock || 0),
-        images: item.images || [],
-        sizeStocks: size ? { [size]: Number(item.stock || 0) } : {},
-        hasSizes: !!size,
-      });
-    } else {
-      if (size) {
-        current.sizeStocks = { ...(current.sizeStocks || {}), [size]: Number(item.stock || 0) };
-        current.hasSizes = true;
-      }
-      current.images = Array.from(new Map([...current.images, ...(item.images || [])].map((image) => [image.url || image.imageUrl, image])).values());
+    const key = variantColorKey(item) + ":" + (item.active !== false);
+    const candidates = byColor.get(key) || [];
+    const current = size && candidates.find(group => group.hasSizes && !Object.hasOwn(group.sizeStocks || {}, size));
+    if (current) {
+      current.sizeStocks = { ...current.sizeStocks, [size]: Number(item.stock || 0) };
+      continue;
     }
+    const group = {
+      ...item,
+      size: "",
+      age: "",
+      stock: size ? 0 : Number(item.stock || 0),
+      images: item.images || [],
+      sizeStocks: size ? { [size]: Number(item.stock || 0) } : {},
+      hasSizes: !!size,
+    };
+    groups.push(group);
+    byColor.set(key, [...candidates, group]);
   }
-  return Array.from(groups.values());
+  return groups;
 }
 export default function EditProduct({
   params,

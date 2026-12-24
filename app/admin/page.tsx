@@ -1,4 +1,5 @@
 "use client";
+import {SecuritySettingsPanel} from "@/components/security-center";
 import {StoreHoursSettings} from "@/components/store-hours";
 import {CatalogBackupSettings} from "@/components/catalog-backup-settings";
 import {ShopFontSettings} from "@/components/shop-font";
@@ -926,6 +927,7 @@ function SettingsForm({ settings, setSettings, save }: any) {
       </details>
       <StoreHoursSettings value={settings.storeHours} onSaved={value=>setSettings((current: Record<string,string>)=>({...current,storeHours:value}))}/>
       <CatalogBackupSettings/>
+      <SecuritySettingsPanel/>
       <div className="settings-heading flex justify-between">
         <h2 className="text-3xl font-black">الإعدادات</h2>
         <div className="flex gap-2">
@@ -1067,3 +1069,4 @@ function Center({ children }: { children: React.ReactNode }) {
     </div>
   );
 }
+

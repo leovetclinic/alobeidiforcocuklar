@@ -953,12 +953,15 @@ function OrderTracking({candy=false}:{candy?:boolean}){
           @keyframes tracking-truck-motion { 0%,70%,100% { transform:translateX(0); } 25% { transform:translateX(4px); } 48% { transform:translateX(-4px); } }
           @keyframes tracking-check-motion { 0%,70%,100% { transform:scale(1); } 26% { transform:scale(1.23); } 48% { transform:scale(.95); } }
           @media (prefers-reduced-motion: no-preference) {
-            .customer-tracking-steps [data-complete="true"][data-stage] svg { animation:var(--stage-motion) 2.2s ease-in-out 2; }
+            .customer-tracking-steps [data-stage] svg { animation:var(--stage-motion) 2.4s ease-in-out infinite; animation-delay:var(--stage-delay,0s); transform-origin:center; }
             .customer-tracking-steps [data-stage="pending"] { --stage-motion:tracking-box-motion; }
-            .customer-tracking-steps [data-stage="shipping"] { --stage-motion:tracking-truck-motion; }
-            .customer-tracking-steps [data-stage="delivered"] { --stage-motion:tracking-check-motion; }
-            .customer-tracking-steps [aria-current="step"][data-stage] svg { animation-iteration-count:infinite; }
+            .customer-tracking-steps [data-stage="shipping"] { --stage-motion:tracking-truck-motion; --stage-delay:-.8s; }
+            .customer-tracking-steps [data-stage="delivered"] { --stage-motion:tracking-check-motion; --stage-delay:-1.6s; }
           }
+          .customer-tracking-steps li[data-stage="delivered"][data-complete="true"] { background:linear-gradient(140deg,#fff,#e7f8ed); border-color:#a7dfba; color:#187642; }
+          .customer-tracking-steps li[data-stage="delivered"][data-complete="true"]>span { background:#d0f3dc; color:#108047; }
+          .customer-tracking-steps li[data-stage="delivered"][data-complete="true"]>small { color:#187642; }
+          .customer-tracking-steps li[data-stage="delivered"][data-complete="true"][aria-current="step"] { box-shadow:0 5px 15px #16834520; }
         `}</style><ol className="customer-tracking-steps">{steps.map((step,i)=>{const Icon=step.icon;return <li key={step.id} data-stage={step.id} data-complete={i<=active} aria-current={i===active?"step":undefined}><span><Icon size={23}/></span><b>{step.label}</b>{i===active&&<small>المرحلة الحالية</small>}</li>})}</ol></>
         <div className="customer-tracked-items">{order.items.filter(item=>item.status!=="rejected").map((item,i)=><div key={i}>{item.imageUrl?<img src={item.imageUrl} alt={item.productName} loading="lazy"/>:<span className="customer-tracked-placeholder"><ShoppingBag size={24}/></span>}<div><b>{item.productName}</b><small>{[item.colorName,item.size,item.age].filter(Boolean).join(" · ")}</small><small dir="auto">{item.productCode}</small></div><span>×{item.quantity}</span></div>)}</div>
       </div>}

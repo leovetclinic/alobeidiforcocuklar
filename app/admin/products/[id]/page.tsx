@@ -1,5 +1,6 @@
 "use client";
 import {variantColorKey} from "@/lib/variant-color-key";
+import {BarcodeField} from "@/components/barcode-field";
 import {QuantityStepper} from "@/components/quantity-stepper";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ImagePlus, Plus, Save, Trash2 } from "lucide-react";
@@ -131,7 +132,7 @@ export default function EditProduct({
       body: JSON.stringify(body),
     });
     setSaving(false);
-    setNotice(r.ok ? "تم حفظ تعديلات المنتج" : "تعذر حفظ التعديل");
+    setNotice(r.ok ? "تم حفظ تعديلات المنتج" : (await r.json().catch(()=>({}))).error || "تعذر حفظ التعديل");
   }
   if (!p)
     return (
@@ -163,6 +164,7 @@ export default function EditProduct({
             value={p.sku}
             onChange={(e: any) => change("sku", e.target.value)}
           />
+          <BarcodeField productId={id} initialValue={p.barcode}/>
           <label>
             القسم
             <select

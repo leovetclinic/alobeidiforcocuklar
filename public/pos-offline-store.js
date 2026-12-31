@@ -18,6 +18,7 @@ async function transaction(stores,mode,fn){
 }
 export function state(key){return transaction(['state'],'readonly',(t,done)=>{const r=t.objectStore('state').get(key);r.onsuccess=()=>done(r.result);});}
 export function putState(key,value){return transaction(['state'],'readwrite',t=>{t.objectStore('state').put(value,key);});}
+export function updateBarcode(productId,barcode){return transaction(['state'],'readwrite',t=>{const store=t.objectStore('state'),r=store.get('catalog');r.onsuccess=()=>{if(r.result)store.put({...r.result,products:r.result.products.map(p=>p.id===productId?{...p,barcode}:p)},'catalog');};});}
 export function pending(){return transaction(['sales'],'readonly',(t,done)=>{const r=t.objectStore('sales').getAll();r.onsuccess=()=>done(r.result.sort((a,b)=>a.occurredAt-b.occurredAt));});}
 export function reserve(products,sales){const copy=structuredClone(products);for(const sale of sales)for(const item of sale.items)for(const p of copy){const v=p.variants.find(v=>v.id===item.variantId);if(v)v.stock=Math.max(0,v.stock-item.quantity);}return copy;}
 export async function catalog(){const [snapshot,sales]=await Promise.all([state('catalog'),pending()]);return snapshot?{...snapshot,products:reserve(snapshot.products,sales)}:null;}

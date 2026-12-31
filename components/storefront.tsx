@@ -937,6 +937,11 @@ function ProductDialog({
   );
 }
 type TrackedOrder = {orderNumber:string;status:string;createdAt:number;approvedAt?:number;shippingAt?:number;deliveredAt?:number;governorate?:string;total:number;items:Array<{productName:string;productCode?:string;colorName?:string;size?:string;age?:string;quantity:number;imageUrl?:string;status:string}>};
+function TrackingMotionIcon({stage}:{stage:string}){
+ if(stage==="pending")return <svg className="tracking-art tracking-package" viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><g className="tracking-package-body"><path d="M6 12 16 17 26 12v13l-10 5-10-5z"/><path d="M16 17v13"/><path d="M11 15v5l4 2"/></g><g className="tracking-package-lid"><path d="M6 12 16 7 26 12 16 17z"/><path d="m11 9.5 10 5"/></g><g className="tracking-package-spark"><path d="M26 3v6m-3-3h6"/></g></svg>;
+ if(stage==="shipping")return <svg className="tracking-art tracking-delivery-truck" viewBox="0 0 36 32" width="31" height="30" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><g className="tracking-truck-road"><path d="M1 19h4M1 23h3M4 28h28" opacity=".65"/></g><g className="tracking-truck-body"><path d="M6 7h16v15H6zM22 12h6l6 6v4H22M27 12v6h7"/><g className="tracking-truck-wheel"><circle cx="12" cy="24" r="3.5" fill="#b27bc0"/><path d="M12 21v6m-3-3h6"/></g><g className="tracking-truck-wheel"><circle cx="28" cy="24" r="3.5" fill="#b27bc0"/><path d="M28 21v6m-3-3h6"/></g></g></svg>;
+ return <CheckCircle2 size={25}/>;
+}
 function OrderTracking({candy=false}:{candy?:boolean}){
   const [orderNumber,setOrderNumber]=useState(""),[phone,setPhone]=useState(""),[order,setOrder]=useState<TrackedOrder|null>(null),[error,setError]=useState(""),[busy,setBusy]=useState(false);
   async function track(){setBusy(true);setError("");setOrder(null);try{const r=await fetch("/api/track-order",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({orderNumber,phone})});const x=await r.json();if(!r.ok)setError(x.error||"تعذر تتبع الطلب");else setOrder(x.order);}catch{setError("تعذر الاتصال، تحقق من الإنترنت وحاول مجدداً");}finally{setBusy(false);}}
@@ -952,8 +957,21 @@ function OrderTracking({candy=false}:{candy?:boolean}){
           @keyframes tracking-box-motion { 0%,65%,100% { transform:translateY(0) rotate(0); } 25% { transform:translateY(-3px) rotate(-9deg); } 45% { transform:translateY(-1px) rotate(6deg); } }
           @keyframes tracking-truck-motion { 0%,70%,100% { transform:translateX(0); } 25% { transform:translateX(4px); } 48% { transform:translateX(-4px); } }
           @keyframes tracking-check-motion { 0%,70%,100% { transform:scale(1); } 26% { transform:scale(1.23); } 48% { transform:scale(.95); } }
+          @keyframes tracking-lid-lift { 0%,100% { transform:translateY(0); } 45% { transform:translateY(-5px) rotate(-8deg); } }
+          @keyframes tracking-spark { 0%,100% { opacity:.35;transform:scale(.7); } 45% { opacity:1;transform:scale(1.2); } }
+          @keyframes tracking-wheel-turn { to { transform:rotate(360deg); } }
+          @keyframes tracking-truck-drive { 0%,100% { transform:translateX(-3px); } 50% { transform:translateX(3px) translateY(-1px); } }
+          @keyframes tracking-road { 0%,100% { opacity:.25;transform:translateX(1px); } 50% { opacity:1;transform:translateX(-2px); } }
           @media (prefers-reduced-motion: no-preference) {
-            .customer-tracking-steps [data-stage] svg { animation:var(--stage-motion) 2.4s ease-in-out infinite; animation-delay:var(--stage-delay,0s); transform-origin:center; }
+            .customer-tracking-steps [data-stage] svg:not(.tracking-art) { animation:var(--stage-motion) 2.4s ease-in-out infinite; animation-delay:var(--stage-delay,0s); transform-origin:center; }
+            .customer-tracking-steps .tracking-art { overflow:visible; }
+            .customer-tracking-steps .tracking-art g { transform-box:fill-box; transform-origin:center; }
+            .customer-tracking-steps .tracking-package-body { animation:tracking-box-motion 2s ease-in-out infinite; }
+            .customer-tracking-steps .tracking-package-lid { animation:tracking-lid-lift 2s ease-in-out infinite; }
+            .customer-tracking-steps .tracking-package-spark { animation:tracking-spark 2s ease-in-out infinite; }
+            .customer-tracking-steps .tracking-truck-body { animation:tracking-truck-drive 1.8s ease-in-out infinite; }
+            .customer-tracking-steps .tracking-truck-wheel { animation:tracking-wheel-turn .9s linear infinite; }
+            .customer-tracking-steps .tracking-truck-road { animation:tracking-road .9s linear infinite; }
             .customer-tracking-steps [data-stage="pending"] { --stage-motion:tracking-box-motion; }
             .customer-tracking-steps [data-stage="shipping"] { --stage-motion:tracking-truck-motion; --stage-delay:-.8s; }
             .customer-tracking-steps [data-stage="delivered"] { --stage-motion:tracking-check-motion; --stage-delay:-1.6s; }
@@ -962,7 +980,7 @@ function OrderTracking({candy=false}:{candy?:boolean}){
           .customer-tracking-steps li[data-stage="delivered"][data-complete="true"]>span { background:#d0f3dc; color:#108047; }
           .customer-tracking-steps li[data-stage="delivered"][data-complete="true"]>small { color:#187642; }
           .customer-tracking-steps li[data-stage="delivered"][data-complete="true"][aria-current="step"] { box-shadow:0 5px 15px #16834520; }
-        `}</style><ol className="customer-tracking-steps">{steps.map((step,i)=>{const Icon=step.icon;return <li key={step.id} data-stage={step.id} data-complete={i<=active} aria-current={i===active?"step":undefined}><span><Icon size={23}/></span><b>{step.label}</b>{i===active&&<small>المرحلة الحالية</small>}</li>})}</ol></>
+        `}</style><ol className="customer-tracking-steps">{steps.map((step,i)=>{return <li key={step.id} data-stage={step.id} data-complete={i<=active} aria-current={i===active?"step":undefined}><span><TrackingMotionIcon stage={step.id}/></span><b>{step.label}</b>{i===active&&<small>المرحلة الحالية</small>}</li>})}</ol></>
         <div className="customer-tracked-items">{order.items.filter(item=>item.status!=="rejected").map((item,i)=><div key={i}>{item.imageUrl?<img src={item.imageUrl} alt={item.productName} loading="lazy"/>:<span className="customer-tracked-placeholder"><ShoppingBag size={24}/></span>}<div><b>{item.productName}</b><small>{[item.colorName,item.size,item.age].filter(Boolean).join(" · ")}</small><small dir="auto">{item.productCode}</small></div><span>×{item.quantity}</span></div>)}</div>
       </div>}
     </div>

@@ -55,7 +55,8 @@ export async function POST(req:Request){
       for(let offset=0;offset<rows.length;offset+=50)statements.push(env.DB.prepare(sql).bind(JSON.stringify(rows.slice(offset,offset+50))));
     }
     upsert(categories,data.categories);
-    upsert(products,data.products);
+    const currentBarcodes=new Map(current.products.map(p=>[p.id,p.barcode]));
+    upsert(products,data.products.map(p=>({...p,barcode:p.barcode===undefined?currentBarcodes.get(p.id)??null:p.barcode})));
     upsert(variants,data.variants);
     upsert(variantImages,data.images);
     if(statements.length)await env.DB.batch(statements);

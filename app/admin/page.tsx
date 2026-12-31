@@ -2,6 +2,7 @@
 import {SecuritySettingsPanel} from "@/components/security-center";
 import {StoreHoursSettings} from "@/components/store-hours";
 import {CatalogBackupSettings} from "@/components/catalog-backup-settings";
+import {BarcodeField} from "@/components/barcode-field";
 import {ShopFontSettings} from "@/components/shop-font";
 import "./access.css";
 import {QuantityStepper} from "@/components/quantity-stepper";
@@ -55,6 +56,7 @@ type P = {
   id: number;
   name: string;
   sku: string;
+  barcode?:string|null;
   categoryId: number | null;
   price: number;
   cost: number;
@@ -180,6 +182,7 @@ export default function Admin() {
       return;
     }
     const form = e.currentTarget;
+    if(form.querySelector('[name="barcode"]:disabled')){setNotice("أغلق كاميرا الباركود أولاً بعد إكمال القراءة");return;}
     setSaving(true);
     const expandedVariants = variants.flatMap((v) => {
       const sizes = Object.entries(v.sizeStocks || {}).filter(([, stock]) => Number(stock) >= 0);
@@ -194,6 +197,7 @@ export default function Admin() {
         body: JSON.stringify({
           name: d.get("name"),
           sku: d.get("sku"),
+          barcode:d.get("barcode"),
           categoryId: d.get("categoryId"),
           price: +(d.get("price") || 0),
           cost: +(d.get("cost") || 0),
@@ -260,7 +264,7 @@ export default function Admin() {
     () =>
       products.filter(
         (p) =>
-          (!search || p.name.includes(search) || p.sku.includes(search)) &&
+          (!search || p.name.includes(search) || p.sku.includes(search) || p.barcode?.includes(search)) &&
           (!gender || p.gender === gender) &&
           (!color || p.variants.some((v) => v.colorName === color)) &&
           (!age || p.variants.some((v) => v.age === age)),
@@ -472,6 +476,7 @@ function ProductForm({
         <section className="grid gap-4 rounded-3xl bg-white p-5 md:grid-cols-2">
           <Field name="name" label="اسم المنتج *" required />
           <Field name="sku" label="كود المنتج (اختياري — يتولد تلقائياً)" />
+          <BarcodeField/>
           <label>
             القسم *
             <select name="categoryId" required className="input">

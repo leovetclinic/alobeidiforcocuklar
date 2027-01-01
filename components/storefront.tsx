@@ -937,10 +937,9 @@ function ProductDialog({
   );
 }
 type TrackedOrder = {orderNumber:string;status:string;createdAt:number;approvedAt?:number;shippingAt?:number;deliveredAt?:number;governorate?:string;total:number;items:Array<{productName:string;productCode?:string;colorName?:string;size?:string;age?:string;quantity:number;imageUrl?:string;status:string}>};
-function TrackingMotionIcon({stage}:{stage:string}){
- if(stage==="pending")return <svg className="tracking-art tracking-package" viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><g className="tracking-package-body"><path d="M6 12 16 17 26 12v13l-10 5-10-5z"/><path d="M16 17v13"/><path d="M11 15v5l4 2"/></g><g className="tracking-package-lid"><path d="M6 12 16 7 26 12 16 17z"/><path d="m11 9.5 10 5"/></g><g className="tracking-package-spark"><path d="M26 3v6m-3-3h6"/></g></svg>;
- if(stage==="shipping")return <svg className="tracking-art tracking-delivery-truck" viewBox="0 0 36 32" width="31" height="30" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><g className="tracking-truck-road"><path d="M1 19h4M1 23h3M4 28h28" opacity=".65"/></g><g className="tracking-truck-body"><path d="M6 7h16v15H6zM22 12h6l6 6v4H22M27 12v6h7"/><g className="tracking-truck-wheel"><circle cx="12" cy="24" r="3.5" fill="#b27bc0"/><path d="M12 21v6m-3-3h6"/></g><g className="tracking-truck-wheel"><circle cx="28" cy="24" r="3.5" fill="#b27bc0"/><path d="M28 21v6m-3-3h6"/></g></g></svg>;
- return <CheckCircle2 size={25}/>;
+function TrackingMotionIcon({stage,complete}:{stage:string;complete:boolean}){
+ const src=stage==="pending"?"/tracking-warehouse-v5.gif":stage==="shipping"?"/tracking-shipping-v5.gif":"/tracking-delivered-v5.gif";
+ return <img src={src} alt="" aria-hidden="true" width={56} height={56} className="tracking-motion-img" style={complete?undefined:{filter:"grayscale(1)",opacity:.65}}/>;
 }
 function OrderTracking({candy=false}:{candy?:boolean}){
   const [orderNumber,setOrderNumber]=useState(""),[phone,setPhone]=useState(""),[order,setOrder]=useState<TrackedOrder|null>(null),[error,setError]=useState(""),[busy,setBusy]=useState(false);
@@ -953,34 +952,7 @@ function OrderTracking({candy=false}:{candy?:boolean}){
       <form onSubmit={e=>{e.preventDefault();void track();}} className="customer-track-form"><label><span><ScanLine size={16}/> رقم الطلب</span><input required value={orderNumber} onChange={e=>setOrderNumber(e.target.value)} placeholder="ALB-…" dir="ltr" className="input"/></label><label><span><Phone size={16}/> رقم الهاتف</span><input required type="tel" inputMode="tel" value={phone} onChange={e=>setPhone(e.target.value)} placeholder="07xx xxx xxxx" dir="ltr" className="input"/></label><button disabled={busy} className="customer-primary"><PackageSearch size={18}/>{busy?"جاري البحث…":"عرض حالة الطلب"}</button></form>
       {error&&<p role="alert" className="customer-panel-error">{error}</p>}
       {order&&<div className="customer-tracked-result"><div className="customer-tracked-summary"><div><small>رقم الطلب</small><b dir="auto">{order.orderNumber}</b></div><span>{order.status==="delivered"?"تم التوصيل":order.status==="shipping"?"في الطريق إليك":"جاري تجهيز طلبك"}</span><strong>{money(order.total)}</strong></div>
-        <><style>{`
-          @keyframes tracking-box-motion { 0%,65%,100% { transform:translateY(0) rotate(0); } 25% { transform:translateY(-3px) rotate(-9deg); } 45% { transform:translateY(-1px) rotate(6deg); } }
-          @keyframes tracking-truck-motion { 0%,70%,100% { transform:translateX(0); } 25% { transform:translateX(4px); } 48% { transform:translateX(-4px); } }
-          @keyframes tracking-check-motion { 0%,70%,100% { transform:scale(1); } 26% { transform:scale(1.23); } 48% { transform:scale(.95); } }
-          @keyframes tracking-lid-lift { 0%,100% { transform:translateY(0); } 45% { transform:translateY(-5px) rotate(-8deg); } }
-          @keyframes tracking-spark { 0%,100% { opacity:.35;transform:scale(.7); } 45% { opacity:1;transform:scale(1.2); } }
-          @keyframes tracking-wheel-turn { to { transform:rotate(360deg); } }
-          @keyframes tracking-truck-drive { 0%,100% { transform:translateX(-3px); } 50% { transform:translateX(3px) translateY(-1px); } }
-          @keyframes tracking-road { 0%,100% { opacity:.25;transform:translateX(1px); } 50% { opacity:1;transform:translateX(-2px); } }
-          @media (prefers-reduced-motion: no-preference) {
-            .customer-tracking-steps [data-stage] svg:not(.tracking-art) { animation:var(--stage-motion) 2.4s ease-in-out infinite; animation-delay:var(--stage-delay,0s); transform-origin:center; }
-            .customer-tracking-steps .tracking-art { overflow:visible; }
-            .customer-tracking-steps .tracking-art g { transform-box:fill-box; transform-origin:center; }
-            .customer-tracking-steps .tracking-package-body { animation:tracking-box-motion 2s ease-in-out infinite; }
-            .customer-tracking-steps .tracking-package-lid { animation:tracking-lid-lift 2s ease-in-out infinite; }
-            .customer-tracking-steps .tracking-package-spark { animation:tracking-spark 2s ease-in-out infinite; }
-            .customer-tracking-steps .tracking-truck-body { animation:tracking-truck-drive 1.8s ease-in-out infinite; }
-            .customer-tracking-steps .tracking-truck-wheel { animation:tracking-wheel-turn .9s linear infinite; }
-            .customer-tracking-steps .tracking-truck-road { animation:tracking-road .9s linear infinite; }
-            .customer-tracking-steps [data-stage="pending"] { --stage-motion:tracking-box-motion; }
-            .customer-tracking-steps [data-stage="shipping"] { --stage-motion:tracking-truck-motion; --stage-delay:-.8s; }
-            .customer-tracking-steps [data-stage="delivered"] { --stage-motion:tracking-check-motion; --stage-delay:-1.6s; }
-          }
-          .customer-tracking-steps li[data-stage="delivered"][data-complete="true"] { background:linear-gradient(140deg,#fff,#e7f8ed); border-color:#a7dfba; color:#187642; }
-          .customer-tracking-steps li[data-stage="delivered"][data-complete="true"]>span { background:#d0f3dc; color:#108047; }
-          .customer-tracking-steps li[data-stage="delivered"][data-complete="true"]>small { color:#187642; }
-          .customer-tracking-steps li[data-stage="delivered"][data-complete="true"][aria-current="step"] { box-shadow:0 5px 15px #16834520; }
-        `}</style><ol className="customer-tracking-steps">{steps.map((step,i)=>{return <li key={step.id} data-stage={step.id} data-complete={i<=active} aria-current={i===active?"step":undefined}><span><TrackingMotionIcon stage={step.id}/></span><b>{step.label}</b>{i===active&&<small>المرحلة الحالية</small>}</li>})}</ol></>
+        <ol className="customer-tracking-steps">{steps.map((step,i)=>{return <li key={step.id} data-stage={step.id} data-complete={i<=active} aria-current={i===active?"step":undefined}><span><TrackingMotionIcon stage={step.id} complete={i<=active}/></span><b>{step.label}</b>{i===active&&<small>المرحلة الحالية</small>}</li>})}</ol>
         <div className="customer-tracked-items">{order.items.filter(item=>item.status!=="rejected").map((item,i)=><div key={i}>{item.imageUrl?<img src={item.imageUrl} alt={item.productName} loading="lazy"/>:<span className="customer-tracked-placeholder"><ShoppingBag size={24}/></span>}<div><b>{item.productName}</b><small>{[item.colorName,item.size,item.age].filter(Boolean).join(" · ")}</small><small dir="auto">{item.productCode}</small></div><span>×{item.quantity}</span></div>)}</div>
       </div>}
     </div>
@@ -993,7 +965,7 @@ function OrderTracking({candy=false}:{candy?:boolean}){
       {error&&<p className="mt-4 rounded-2xl bg-red-50 p-3 text-red-700">{error}</p>}
       {order&&<div className="mt-7 rounded-3xl bg-[#fff9fb] p-5">
         <div className="flex flex-wrap justify-between gap-2"><b>طلب {order.orderNumber}</b><b>{money(order.total)}</b></div>
-        <div className="relative mt-7 grid grid-cols-3 gap-2 before:absolute before:right-[16%] before:left-[16%] before:top-6 before:h-1 before:rounded-full before:bg-[#eadfd2]">{steps.map((s,i)=>{const I=s.icon;return <div key={s.id} className="relative z-10 text-center"><span className={`mx-auto grid size-12 place-items-center rounded-full transition-all duration-700 ${i<=active?"scale-110 bg-[#d58fa7] text-white shadow-lg":"bg-white text-gray-400"}`}><I/></span><b className="mt-3 block text-sm">{s.label}</b></div>})}</div>
+        <div className="relative mt-7 grid grid-cols-3 gap-2 before:absolute before:right-[16%] before:left-[16%] before:top-6 before:h-1 before:rounded-full before:bg-[#eadfd2]">{steps.map((s,i)=><div key={s.id} className="relative z-10 text-center"><span className={`mx-auto grid size-14 place-items-center rounded-2xl ${i<=active?(s.id==="delivered"?"bg-green-100":"bg-purple-100"):"bg-white"}`}><TrackingMotionIcon stage={s.id} complete={i<=active}/></span><b className={`mt-3 block text-sm ${s.id==="delivered"&&i<=active?"text-green-700":""}`}>{s.label}</b></div>)}</div>
         <div className="mt-6 grid gap-3 sm:grid-cols-2">{order.items.filter(i=>i.status!=="rejected").map((i,n)=><div key={n} className="flex gap-3 rounded-2xl bg-white p-3">{i.imageUrl?<img src={i.imageUrl} className="size-16 rounded-xl object-cover" alt={i.productName}/>:<span className="grid size-16 place-items-center rounded-xl bg-[#dff0f8]"><Baby/></span>}<div><b>{i.productName}</b><small className="block">كود: {i.productCode||"—"} • الكمية: {i.quantity}</small><small>{[i.colorName,i.size,i.age].filter(Boolean).join(" • ")}</small></div></div>)}</div>
       </div>}
     </div>
